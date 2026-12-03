@@ -1,0 +1,17 @@
+{
+  "name": "embedxlab-ide",
+  "description": "EmbedXLab — A cloud-based IDE built for modern Mbed CE development.",
+  "version": "1.3.0",
+  "license": "AGPL-3.0",
+  "private": true,
+  "scripts": {
+    "dev": "npx concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix backend && npm run build --prefix frontend",
+    "start": "npm run start --prefix backend"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  }
+}

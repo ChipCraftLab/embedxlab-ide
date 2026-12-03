@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  embedxlab-ide:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: embedxlab/ide:latest
+    container_name: embedxlab-ide-production
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env before starting}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - DISABLE_DEMO_USER=${DISABLE_DEMO_USER:-true}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3001}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - ARDUINO_CLI_PATH=/usr/local/bin/arduino-cli
+    volumes:
+      - embedxlab_data:/app/data
+      - embedxlab_projects:/app/projects
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4096M
+        reservations:
+          cpus: '1.0'
+          memory: 1024M
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  embedxlab_data:
+    driver: local
+  embedxlab_projects:
+    driver: local

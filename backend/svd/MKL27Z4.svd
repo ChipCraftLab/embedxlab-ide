@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device schemaVersion="1.1" xmlns:xs="http://www.w3.org/2001/XMLSchema-instance" xs:noNamespaceSchemaLocation="CMSIS-SVD.xsd">
+  <vendor>NXP</vendor>
+  <name>MKL27Z4</name>
+  <version>1.0</version>
+  <description>Freescale Kinetis KL27Z Cortex-M0+ Microcontroller</description>
+  <addressUnitBits>8</addressUnitBits>
+  <width>32</width>
+  <size>32</size>
+  <resetValue>0x00000000</resetValue>
+  <resetMask>0xFFFFFFFF</resetMask>
+  <peripherals>
+    <!-- GPIOB (LED1 on PTB18/PTB19 on KL25Z/KL27Z) -->
+    <peripheral>
+      <name>GPIOB</name>
+      <description>General Purpose Input/Output Port B</description>
+      <groupName>GPIO</groupName>
+      <baseAddress>0x400FF040</baseAddress>
+      <registers>
+        <register>
+          <name>PDOR</name>
+          <description>Port Data Output Register</description>
+          <addressOffset>0x00</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <resetValue>0x00000000</resetValue>
+          <fields>
+            <field><name>PDO18</name><description>Port Data Output bit 18 (Red LED)</description><bitOffset>18</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>PDO19</name><description>Port Data Output bit 19 (Green LED)</description><bitOffset>19</bitOffset><bitWidth>1</bitWidth></field>
+          </fields>
+        </register>
+        <register>
+          <name>PSOR</name>
+          <description>Port Set Output Register</description>
+          <addressOffset>0x04</addressOffset>
+          <size>32</size>
+          <access>write-only</access>
+          <resetValue>0x00000000</resetValue>
+          <fields>
+            <field><name>PTSO18</name><description>Port Set Output bit 18</description><bitOffset>18</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>PTSO19</name><description>Port Set Output bit 19</description><bitOffset>19</bitOffset><bitWidth>1</bitWidth></field>
+          </fields>
+        </register>
+        <register>
+          <name>PCOR</name>
+          <description>Port Clear Output Register</description>
+          <addressOffset>0x08</addressOffset>
+          <size>32</size>
+          <access>write-only</access>
+          <resetValue>0x00000000</resetValue>
+          <fields>
+            <field><name>PTCO18</name><description>Port Clear Output bit 18</description><bitOffset>18</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>PTCO19</name><description>Port Clear Output bit 19</description><bitOffset>19</bitOffset><bitWidth>1</bitWidth></field>
+          </fields>
+        </register>
+        <register>
+          <name>PTOR</name>
+          <description>Port Toggle Output Register</description>
+          <addressOffset>0x0C</addressOffset>
+          <size>32</size>
+          <access>write-only</access>
+          <resetValue>0x00000000</resetValue>
+          <fields>
+            <field><name>PTTO18</name><description>Port Toggle Output bit 18</description><bitOffset>18</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>PTTO19</name><description>Port Toggle Output bit 19</description><bitOffset>19</bitOffset><bitWidth>1</bitWidth></field>
+          </fields>
+        </register>
+        <register>
+          <name>PDIR</name>
+          <description>Port Data Input Register</description>
+          <addressOffset>0x10</addressOffset>
+          <size>32</size>
+          <access>read-only</access>
+          <resetValue>0x00000000</resetValue>
+          <fields>
+            <field><name>PDI18</name><description>Port Data Input bit 18</description><bitOffset>18</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>PDI19</name><description>Port Data Input bit 19</description><bitOffset>19</bitOffset><bitWidth>1</bitWidth></field>
+          </fields>
+        </register>
+        <register>
+          <name>PDDR</name>
+          <description>Port Data Direction Register</description>
+          <addressOffset>0x14</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <resetValue>0x00000000</resetValue>
+          <fields>
+            <field><name>PDD18</name><description>Port Direction bit 18 (1=Output, 0=Input)</description><bitOffset>18</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>PDD19</name><description>Port Direction bit 19 (1=Output, 0=Input)</description><bitOffset>19</bitOffset><bitWidth>1</bitWidth></field>
+          </fields>
+        </register>
+      </registers>
+    </peripheral>
+
+    <!-- SIM (System Integration Module) -->
+    <peripheral>
+      <name>SIM</name>
+      <description>System Integration Module</description>
+      <groupName>SIM</groupName>
+      <baseAddress>0x40047000</baseAddress>
+      <registers>
+        <register>
+          <name>SCGC5</name>
+          <description>System Clock Gating Control Register 5</description>
+          <addressOffset>0x1038</addressOffset>
+          <size>32</size>
+          <access>read-write</access>
+          <resetValue>0x00040180</resetValue>
+          <fields>
+            <field><name>PORTA</name><description>Port A Clock Gate Control</description><bitOffset>9</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>PORTB</name><description>Port B Clock Gate Control</description><bitOffset>10</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>PORTC</name><description>Port C Clock Gate Control</description><bitOffset>11</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>PORTD</name><description>Port D Clock Gate Control</description><bitOffset>12</bitOffset><bitWidth>1</bitWidth></field>
+            <field><name>PORTE</name><description>Port E Clock Gate Control</description><bitOffset>13</bitOffset><bitWidth>1</bitWidth></field>
+          </fields>
+        </register>
+      </registers>
+    </peripheral>
+  </peripherals>
+</device>

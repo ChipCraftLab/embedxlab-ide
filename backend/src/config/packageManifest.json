@@ -1,0 +1,67 @@
+[
+  {
+    "id": "cmsis-core",
+    "name": "ARM CMSIS Core Headers",
+    "vendor": "ARM",
+    "version": "5.9.0",
+    "description": "Standard Cortex-M0/M0+/M3/M4/M7/M33 core headers, NVIC & SysTick macros, and compiler intrinsics.",
+    "category": "cmsis",
+    "url": "https://github.com/ARM-software/CMSIS_5/archive/refs/tags/5.9.0.zip",
+    "repo": "https://github.com/ARM-software/CMSIS_5",
+    "targetFilter": ["*"],
+    "extractSubdir": "CMSIS/Core/Include",
+    "includes": ["include", "CMSIS/Core/Include", "."]
+  },
+  {
+    "id": "stm32f4-hal",
+    "name": "STM32CubeF4 HAL & LL Drivers",
+    "vendor": "STMicroelectronics",
+    "version": "1.28.0",
+    "description": "STM32F4xx Hardware Abstraction Layer, Low-Layer drivers, and CMSIS device support for STM32 Nucleo/Discovery.",
+    "category": "hal",
+    "url": "https://github.com/STMicroelectronics/STM32CubeF4/archive/refs/tags/v1.28.0.zip",
+    "repo": "https://github.com/STMicroelectronics/STM32CubeF4",
+    "targetFilter": ["NUCLEO_F401RE", "DISCO_F407VG", "NUCLEO_F411RE", "NUCLEO_F429ZI", "NUCLEO_F446RE"],
+    "extractSubdir": "Drivers",
+    "includes": ["Drivers/STM32F4xx_HAL_Driver/Inc", "Drivers/CMSIS/Device/ST/STM32F4xx/Include", "Drivers/CMSIS/Include"]
+  },
+  {
+    "id": "nxp-mcux-kl27z",
+    "name": "NXP MCUXpresso SDK for KL27Z",
+    "vendor": "NXP Semiconductors",
+    "version": "2.2.0",
+    "description": "NXP Kinetis KL27Z / KL25Z peripheral driver library, clock manager, and pin muxing drivers.",
+    "category": "hal",
+    "url": "https://github.com/nxp-mcuxpresso/mcux-sdk/archive/refs/tags/MCUX_2.2.0.zip",
+    "repo": "https://github.com/nxp-mcuxpresso/mcux-sdk",
+    "targetFilter": ["FRDM_KL27Z", "FRDM_KL25Z", "FRDM_KL46Z", "FRDM_K64F"],
+    "extractSubdir": "drivers",
+    "includes": ["drivers", "utilities", "devices/MKL27Z4"]
+  },
+  {
+    "id": "lpc1768-cmsis",
+    "name": "NXP LPC1768 CMSIS & System Drivers",
+    "vendor": "NXP Semiconductors",
+    "version": "1.0.0",
+    "description": "CMSIS device support, memory register map, and system startup headers for LPC1768 (Cortex-M3).",
+    "category": "cmsis",
+    "url": "https://github.com/ARM-software/CMSIS_5/archive/refs/tags/5.9.0.zip",
+    "repo": "https://github.com/ARM-software/CMSIS_5",
+    "targetFilter": ["LPC1768", "LPC11U24", "LPC1114"],
+    "extractSubdir": "Device/NXP/LPC176x",
+    "includes": ["include", "system"]
+  },
+  {
+    "id": "pico-sdk",
+    "name": "Raspberry Pi Pico SDK (RP2040)",
+    "vendor": "Raspberry Pi",
+    "version": "1.5.1",
+    "description": "Official Raspberry Pi Pico SDK providing hardware drivers for RP2040 dual Cortex-M0+ MCU.",
+    "category": "hal",
+    "url": "https://github.com/raspberrypi/pico-sdk/archive/refs/tags/1.5.1.zip",
+    "repo": "https://github.com/raspberrypi/pico-sdk",
+    "targetFilter": ["RP2040", "PICO"],
+    "extractSubdir": "src",
+    "includes": ["src/rp2_common/hardware_gpio/include", "src/rp2_common/hardware_uart/include", "src/rp2040/hardware_structs/include"]
+  }
+]

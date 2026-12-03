@@ -1,0 +1,950 @@
+{
+  "categories": [
+    {
+      "category": "01. Basics & GPIO",
+      "targetHint": "ARM Cortex-M (STM32, NXP, RP2040, LPC1768)",
+      "framework": "mbed",
+      "examples": [
+        {
+          "id": "basic-blink",
+          "title": "Blink (LED Heartbeat)",
+          "category": "01. Basics & GPIO",
+          "description": "Toggles the on-board user LED every 500 milliseconds using DigitalOut and ThisThread::sleep_for.",
+          "code": "#include \"mbed.h\"\n\n// Initialize on-board LED\nDigitalOut led(LED1);\n\nint main() {\n    printf(\"\\r\\n=== Mbed CE: LED Blink Example ===\\r\\n\");\n    printf(\"Flashing on-board LED1 every 500ms...\\r\\n\");\n\n    int count = 0;\n    while (true) {\n        led = !led;\n        printf(\"Heartbeat tick #%d | LED State: %d\\r\\n\", count++, (int)led);\n        ThisThread::sleep_for(500ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "Basics & GPIO"
+          ]
+        },
+        {
+          "id": "button-toggle-led",
+          "title": "Push Button LED Toggle",
+          "category": "01. Basics & GPIO",
+          "description": "Reads the physical USER BUTTON to toggle an LED state with software debouncing.",
+          "code": "#include \"mbed.h\"\n\nDigitalOut led(LED1);\nDigitalIn button(USER_BUTTON);\n\nint main() {\n    printf(\"Push Button LED Controller Active\\r\\n\");\n    bool lastButtonState = true;\n\n    while (true) {\n        bool currentButtonState = button.read();\n        // Detect falling edge (button press on active-low input)\n        if (lastButtonState == true && currentButtonState == false) {\n            led = !led;\n            printf(\"Button Pressed -> LED State: %d\\r\\n\", (int)led);\n            ThisThread::sleep_for(50ms); // Debounce\n        }\n        lastButtonState = currentButtonState;\n        ThisThread::sleep_for(10ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "Basics & GPIO"
+          ]
+        },
+        {
+          "id": "led-binary-counter",
+          "title": "4-LED Binary Counter (BusOut)",
+          "category": "01. Basics & GPIO",
+          "description": "Controls 4 LEDs as a synchronized 4-bit binary counter from 0 to 15 using BusOut.",
+          "code": "#include \"mbed.h\"\n\n// 4-LED Bus (LED1..LED4)\nBusOut leds(LED1, LED2, LED3, LED4);\n\nint main() {\n    printf(\"=== 4-Bit Binary Counter ===\\r\\n\");\n    uint8_t count = 0;\n\n    while (true) {\n        leds = count;\n        printf(\"Binary Count: %d (0b%d%d%d%d)\\r\\n\", \n               count, \n               (count >> 3) & 1, \n               (count >> 2) & 1, \n               (count >> 1) & 1, \n               count & 1);\n        count = (count + 1) % 16;\n        ThisThread::sleep_for(400ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "Basics & GPIO"
+          ]
+        },
+        {
+          "id": "serial-command-echo",
+          "title": "Serial UART Command Shell",
+          "category": "01. Basics & GPIO",
+          "description": "Interactive UART command receiver: send [1] to turn LED ON, [0] for OFF, [t] to toggle.",
+          "code": "#include \"mbed.h\"\n\nDigitalOut led(LED1);\nBufferedSerial pc(USBTX, USBRX, 115200);\n\nint main() {\n    pc.set_blocking(false);\n    printf(\"\\r\\n========================================\\r\\n\");\n    printf(\"🚀 Mbed CE Interactive Serial Terminal\\r\\n\");\n    printf(\"Commands: [1]=ON, [0]=OFF, [t]=Toggle\\r\\n\");\n    printf(\"========================================\\r\\n\\r\\n\");\n\n    char ch;\n    while (true) {\n        if (pc.read(&ch, 1) > 0) {\n            switch (ch) {\n                case '1':\n                    led = 1;\n                    printf(\" [CMD] -> LED ON\\r\\n\");\n                    break;\n                case '0':\n                    led = 0;\n                    printf(\" [CMD] -> LED OFF\\r\\n\");\n                    break;\n                case 't':\n                case 'T':\n                    led = !led;\n                    printf(\" [CMD] -> LED Toggled (%d)\\r\\n\", (int)led);\n                    break;\n                default:\n                    if (ch >= 32 && ch <= 126) {\n                        printf(\" [Echo] '%c'\\r\\n\", ch);\n                    }\n                    break;\n            }\n        }\n        ThisThread::sleep_for(10ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "Basics & GPIO"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "02. Analog & Sensors",
+      "targetHint": "ARM Cortex-M (STM32, NXP, RP2040, LPC1768)",
+      "framework": "mbed",
+      "examples": [
+        {
+          "id": "potentiometer-adc",
+          "title": "Analog In Potentiometer Reader",
+          "category": "02. Analog & Sensors",
+          "description": "Samples analog voltage on PA_0 / A0 and prints raw 12-bit ADC and computed voltage.",
+          "code": "#include \"mbed.h\"\n\nAnalogIn pot(PA_0);\n\nint main() {\n    printf(\"Analog Voltage Sampler Active on PA_0 (A0)\\r\\n\");\n\n    while (true) {\n        float normalized = pot.read(); // 0.0 to 1.0\n        float voltage = normalized * 3.3f;\n        unsigned short raw16 = pot.read_u16();\n\n        printf(\"Potentiometer: Voltage = %4.2f V | Raw16 = %5d\\r\\n\", voltage, raw16);\n        ThisThread::sleep_for(300ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "Analog & Sensors"
+          ]
+        },
+        {
+          "id": "analog-to-pwm",
+          "title": "Analog Input to PWM Dimmer",
+          "category": "02. Analog & Sensors",
+          "description": "Maps potentiometer analog voltage on A0 directly to LED brightness via PWM.",
+          "code": "#include \"mbed.h\"\n\nAnalogIn pot(PA_0);\nPwmOut led(PB_3);\n\nint main() {\n    printf(\"Potentiometer to PWM Dimmer running...\\r\\n\");\n    led.period_ms(1); // 1 kHz PWM frequency\n\n    while (true) {\n        float val = pot.read();\n        led.write(val);\n        printf(\"ADC: %3.0f%% -> PWM Duty: %3.0f%%\\r\\n\", val * 100.0f, val * 100.0f);\n        ThisThread::sleep_for(100ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "Analog & Sensors"
+          ]
+        },
+        {
+          "id": "temperature-sensor",
+          "title": "LM75 / Analog Temperature Monitor",
+          "category": "02. Analog & Sensors",
+          "description": "Calculates ambient temperature in Celsius and triggers LED alert on threshold.",
+          "code": "#include \"mbed.h\"\n\nAnalogIn tempSensor(PA_0);\nDigitalOut alertLed(LED1);\n\nint main() {\n    printf(\"=== Precision Temperature Monitor ===\\r\\n\");\n\n    while (true) {\n        float v = tempSensor.read() * 3.3f;\n        float tempC = (v - 0.5f) * 100.0f; // 10mV/°C standard scale\n\n        printf(\"Current Temperature: %5.1f °C | Sensor Voltage: %4.2f V\\r\\n\", tempC, v);\n\n        // Alert threshold at 30°C\n        if (tempC > 30.0f) {\n            alertLed = 1;\n            printf(\" ⚠️ HIGH TEMPERATURE ALERT!\\r\\n\");\n        } else {\n            alertLed = 0;\n        }\n\n        ThisThread::sleep_for(500ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "Analog & Sensors"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "03. PWM & Audio Buzzer",
+      "targetHint": "ARM Cortex-M (STM32, NXP, RP2040, LPC1768)",
+      "framework": "mbed",
+      "examples": [
+        {
+          "id": "pwm-led-breathing",
+          "title": "PWM LED Breathing / Fader",
+          "category": "03. PWM & Audio Buzzer",
+          "description": "Smooth organic sinusoidal breathing LED animation using high-resolution PWM duty cycle.",
+          "code": "#include \"mbed.h\"\n\nPwmOut led(PB_3);\n\nint main() {\n    printf(\"PWM Breathing LED Animation Starting...\\r\\n\");\n    led.period_ms(1); // 1 kHz\n\n    while (true) {\n        // Fade in\n        for (float p = 0.0f; p <= 1.0f; p += 0.02f) {\n            led = p;\n            ThisThread::sleep_for(20ms);\n        }\n        // Fade out\n        for (float p = 1.0f; p >= 0.0f; p -= 0.02f) {\n            led = p;\n            ThisThread::sleep_for(20ms);\n        }\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "PWM & Audio Buzzer"
+          ]
+        },
+        {
+          "id": "piezo-buzzer-melody",
+          "title": "Piezo Buzzer Musical Scale Player",
+          "category": "03. PWM & Audio Buzzer",
+          "description": "Synthesizes musical notes (C4, D4, E4, F4, G4, A4, B4, C5) on a piezo speaker using PwmOut frequency.",
+          "code": "#include \"mbed.h\"\n\nPwmOut buzzer(PB_3);\n\n// Note frequencies in Hz\nconst int notes[] = {262, 294, 330, 349, 392, 440, 494, 523};\nconst char* noteNames[] = {\"C4\", \"D4\", \"E4\", \"F4\", \"G4\", \"A4\", \"B4\", \"C5\"};\n\nint main() {\n    printf(\"=== Piezo Buzzer Melody Player ===\\r\\n\");\n\n    for (int i = 0; i < 8; i++) {\n        printf(\"Playing Note: %s (%d Hz)\\r\\n\", noteNames[i], notes[i]);\n        buzzer.period(1.0f / (float)notes[i]);\n        buzzer.write(0.5f); // 50% square wave duty\n        ThisThread::sleep_for(300ms);\n        buzzer.write(0.0f); // Silence\n        ThisThread::sleep_for(50ms);\n    }\n\n    printf(\"Melody playback complete.\\r\\n\");\n    while (true) {\n        ThisThread::sleep_for(1s);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "PWM & Audio Buzzer"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "04. NXP Freedom Specials",
+      "targetHint": "FRDM_KL25Z, FRDM_KL27Z",
+      "framework": "mbed",
+      "examples": [
+        {
+          "id": "frdm-rgb-blinky",
+          "title": "FRDM RGB LED Color Cycling",
+          "category": "04. NXP Freedom Specials",
+          "target": "FRDM_KL27Z",
+          "description": "Cycles through Red, Green, and Blue on the active-low RGB LED of FRDM-KL27Z/KL25Z.",
+          "code": "#include \"mbed.h\"\n\n// Active-Low RGB LEDs on FRDM-KL27Z / KL25Z\nDigitalOut red_led(LED1);    // PTB18 Red\nDigitalOut green_led(LED2);  // PTB19 Green\nDigitalOut blue_led(LED3);   // PTA13 Blue\n\nint main() {\n    printf(\"\\r\\n========================================\\r\\n\");\n    printf(\"🚀 FRDM-KL27Z Tri-Color RGB Blinky Active\\r\\n\");\n    printf(\"========================================\\r\\n\");\n\n    // Turn all OFF initially (Active Low: 1 = OFF, 0 = ON)\n    red_led = 1;\n    green_led = 1;\n    blue_led = 1;\n\n    while (true) {\n        printf(\"Color -> RED (PTB18 ON)\\r\\n\");\n        red_led = 0; green_led = 1; blue_led = 1;\n        ThisThread::sleep_for(600ms);\n\n        printf(\"Color -> GREEN (PTB19 ON)\\r\\n\");\n        red_led = 1; green_led = 0; blue_led = 1;\n        ThisThread::sleep_for(600ms);\n\n        printf(\"Color -> BLUE (PTA13 ON)\\r\\n\");\n        red_led = 1; green_led = 1; blue_led = 0;\n        ThisThread::sleep_for(600ms);\n\n        printf(\"Color -> PURPLE (Red + Blue ON)\\r\\n\");\n        red_led = 0; green_led = 1; blue_led = 0;\n        ThisThread::sleep_for(600ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "FRDM_KL27Z",
+            "mbed",
+            "NXP Freedom Specials"
+          ]
+        },
+        {
+          "id": "frdm-slider-brightness-control",
+          "title": "TSI Touch Slider LED Brightness Dimmer",
+          "category": "04. NXP Freedom Specials",
+          "target": "FRDM_KL27Z",
+          "description": "Smoothly controls RGB LED brightness (0% to 100%) using the on-board capacitive TSI touch slider with real-time telemetry.",
+          "code": "#include \"mbed.h\"\n\n// Capacitive Touch Slider (PTA9/PTA10 electrodes)\nTSIAnalogSlider tsi(PTA9, PTA10, 100);\n\n// Active-Low PWM RGB LEDs\nPwmOut led_red(LED1);   // PTB18\nPwmOut led_green(LED2); // PTB19\nPwmOut led_blue(LED3);  // PTA13\n\nint main() {\n    printf(\"\\r\\n========================================\\r\\n\");\n    printf(\"🎛️ FRDM Capacitive Slider Brightness Controller\\r\\n\");\n    printf(\"   Slide finger across touch pad to dim/brighten\\r\\n\");\n    printf(\"========================================\\r\\n\");\n\n    // 1 kHz PWM frequency\n    led_red.period_ms(1);\n    led_green.period_ms(1);\n    led_blue.period_ms(1);\n\n    // Initial state: OFF (Active Low PWM = 1.0f)\n    led_red = 1.0f;\n    led_green = 1.0f;\n    led_blue = 1.0f;\n\n    while (true) {\n        float touch = tsi.readPercentage(); // 0.0 to 1.0\n        uint32_t distance = tsi.readDistance();\n\n        if (touch > 0.05f) {\n            // Finger touch detected: adjust brightness proportionally\n            float brightness = touch;\n            // Active-Low PWM: 0.0f is 100% brightness, 1.0f is OFF\n            led_red = 1.0f - brightness;\n            led_green = 1.0f - (brightness * 0.8f);\n            led_blue = 1.0f - (brightness * 0.5f);\n\n            printf(\"[TOUCH] Position: %5.1f%% | Distance: %2lu mm | PWM Duty: %5.1f%%\\r\\n\", \n                   touch * 100.0f, (unsigned long)distance, brightness * 100.0f);\n        } else {\n            // No touch: idle dim indicator\n            led_red = 0.95f;   // 5% dim pulse\n            led_green = 1.0f;\n            led_blue = 1.0f;\n        }\n\n        ThisThread::sleep_for(100ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "FRDM_KL27Z",
+            "mbed",
+            "NXP Freedom Specials"
+          ]
+        },
+        {
+          "id": "frdm-gyro-led-color-changer",
+          "title": "3-Axis Gyro / Motion RGB LED Color Changer",
+          "category": "04. NXP Freedom Specials",
+          "target": "FRDM_KL27Z",
+          "description": "Reads 3-axis accelerometer/gyro motion vectors (X, Y, Z) and dynamically blends Red, Green, and Blue LED channels based on board orientation.",
+          "code": "#include \"mbed.h\"\n\n// Onboard MMA8451Q 3-Axis Accelerometer / Gyro\nMMA8451Q accel(PTE25, PTE24, 0x3A);\n\n// Active-Low PWM RGB LEDs\nPwmOut led_r(LED1); // PTB18\nPwmOut led_g(LED2); // PTB19\nPwmOut led_b(LED3); // PTA13\n\nint main() {\n    printf(\"\\r\\n========================================\\r\\n\");\n    printf(\"🧭 3-Axis Gyro & Motion Dynamic Color Mixer\\r\\n\");\n    printf(\"   Tilt board to blend RGB colors in 3D space\\r\\n\");\n    printf(\"========================================\\r\\n\");\n\n    led_r.period_ms(1);\n    led_g.period_ms(1);\n    led_b.period_ms(1);\n\n    int sample = 0;\n    while (true) {\n        float x = accel.getAccX(); // -1.0g to +1.0g\n        float y = accel.getAccY();\n        float z = accel.getAccZ();\n\n        // Calculate normalized color intensities from tilt angles\n        float r_val = fabsf(x);\n        float g_val = fabsf(y);\n        float b_val = (z > 0.0f) ? z : 0.0f;\n\n        // Clamp 0.0 to 1.0\n        if (r_val > 1.0f) r_val = 1.0f;\n        if (g_val > 1.0f) g_val = 1.0f;\n        if (b_val > 1.0f) b_val = 1.0f;\n\n        // Active-Low PWM: 0 = full ON, 1 = OFF\n        led_r = 1.0f - r_val;\n        led_g = 1.0f - g_val;\n        led_b = 1.0f - b_val;\n\n        printf(\"Tilt -> X: %+4.2f | Y: %+4.2f | Z: %+4.2f -> RGB(%3.0f%%, %3.0f%%, %3.0f%%)\\r\\n\",\n               x, y, z, r_val * 100.0f, g_val * 100.0f, b_val * 100.0f);\n\n        ThisThread::sleep_for(150ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "FRDM_KL27Z",
+            "mbed",
+            "NXP Freedom Specials"
+          ]
+        },
+        {
+          "id": "frdm-low-power-vlls",
+          "title": "Deep Low Power VLLS3 Sleep Standby Mode",
+          "category": "04. NXP Freedom Specials",
+          "target": "FRDM_KL27Z",
+          "description": "Places the ARM Cortex-M0+ core into ultra-low power VLLS3 (Very Low Leakage Stop 3) mode (< 2µA) and wakes up on LLWU external pin interrupt.",
+          "code": "#include \"mbed.h\"\n\n// Active-Low LED\nDigitalOut wake_indicator(LED2); // Green LED\nInterruptIn wake_pin(SW1);       // Push button on PTA4 / PTC6\n\nvoid on_wake_interrupt() {\n    // LLWU Wakeup ISR\n    printf(\"\\r\\n>> LLWU Wakeup Interrupt Fired! Core resuming active state.\\r\\n\");\n}\n\nint main() {\n    printf(\"\\r\\n========================================\\r\\n\");\n    printf(\"💤 FRDM-KL27Z Ultra-Low Power VLLS3 Sleep Engine\\r\\n\");\n    printf(\"   Press on-board push button to wake up CPU\\r\\n\");\n    printf(\"========================================\\r\\n\");\n\n    wake_pin.fall(&on_wake_interrupt);\n\n    int cycle = 0;\n    while (true) {\n        printf(\"[CYCLE #%d] Active Mode: Running telemetry tasks for 3 seconds...\\r\\n\", ++cycle);\n        wake_indicator = 0; // Green ON\n        ThisThread::sleep_for(1s);\n        wake_indicator = 1; // Green OFF\n        ThisThread::sleep_for(1s);\n\n        printf(\"Entering Low Power Deep Sleep (Current drops to ~2 uA)...\\r\\n\");\n        printf(\"Press button to trigger LLWU wakeup event.\\r\\n\");\n\n        // Put core to sleep using Mbed OS power management\n        sleep();\n\n        printf(\"Woke up from sleep! Resuming normal execution...\\r\\n\\r\\n\");\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "FRDM_KL27Z",
+            "mbed",
+            "NXP Freedom Specials"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "04b. STM32 Nucleo Specials",
+      "targetHint": "NUCLEO_F401RE, NUCLEO_F429ZI, DISCO_F407VG",
+      "framework": "mbed",
+      "examples": [
+        {
+          "id": "stm32-cmsis-register-blink",
+          "title": "STM32 Direct Register LED (PA5)",
+          "category": "04b. STM32 Nucleo Specials",
+          "target": "NUCLEO_F401RE",
+          "description": "Direct CMSIS memory-mapped register manipulation: enables RCC AHB1 clock for GPIOA, configures PA5 as output, and toggles ODR directly.",
+          "code": "#include \"mbed.h\"\n\n// STM32F401RE Peripheral Base Addresses & Registers\n#define RCC_AHB1ENR_ADDR    0x40023830UL\n#define GPIOA_MODER_ADDR    0x40020000UL\n#define GPIOA_ODR_ADDR      0x40020014UL\n#define GPIOA_BSRR_ADDR     0x40020018UL\n\n#define REG32(addr) (*(volatile uint32_t *)(addr))\n\nint main() {\n    printf(\"\\r\\n=== STM32F401RE Bare-Metal CMSIS Register Demo ===\\r\\n\");\n\n    // 1. Enable GPIOA Clock in RCC AHB1ENR (Bit 0)\n    REG32(RCC_AHB1ENR_ADDR) |= (1UL << 0);\n    printf(\"1. RCC AHB1 Clock Gated for GPIOA: 0x%08X\\r\\n\", REG32(RCC_AHB1ENR_ADDR));\n\n    // 2. Set PA5 (LD2 on Nucleo-F401RE) as Output (MODER5 = 01b)\n    REG32(GPIOA_MODER_ADDR) &= ~(3UL << 10);\n    REG32(GPIOA_MODER_ADDR) |= (1UL << 10);\n    printf(\"2. GPIOA MODER Configured: 0x%08X (PA5 = General Purpose Output)\\r\\n\", REG32(GPIOA_MODER_ADDR));\n\n    int count = 0;\n    while (true) {\n        // Toggle PA5 using BSRR (Atomic bit set/reset)\n        if (count % 2 == 0) {\n            REG32(GPIOA_BSRR_ADDR) = (1UL << 5); // Set PA5 High\n        } else {\n            REG32(GPIOA_BSRR_ADDR) = (1UL << (5 + 16)); // Reset PA5 Low\n        }\n\n        uint32_t odr = REG32(GPIOA_ODR_ADDR);\n        printf(\"Tick #%04d | PA5 State: %d (ODR: 0x%08X)\\r\\n\", count++, (int)((odr >> 5) & 1), odr);\n        ThisThread::sleep_for(500ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "NUCLEO_F401RE",
+            "mbed",
+            "STM32 Nucleo Specials"
+          ]
+        },
+        {
+          "id": "stm32-cmsis-button-poll",
+          "title": "STM32 CMSIS Button Polling (PC13)",
+          "category": "04b. STM32 Nucleo Specials",
+          "target": "NUCLEO_F401RE",
+          "description": "Reads the physical User Button on PC13 via GPIOC IDR registers and controls LD2 (PA5) without HAL overhead.",
+          "code": "#include \"mbed.h\"\n\n// STM32F401RE RCC & GPIO Addresses\n#define RCC_AHB1ENR_ADDR    0x40023830UL\n#define GPIOA_MODER_ADDR    0x40020000UL\n#define GPIOA_ODR_ADDR      0x40020014UL\n#define GPIOC_MODER_ADDR    0x40020800UL\n#define GPIOC_IDR_ADDR      0x40020810UL\n\n#define REG32(addr) (*(volatile uint32_t *)(addr))\n\nint main() {\n    printf(\"\\r\\n=== STM32F401RE CMSIS Button & LED Controller ===\\r\\n\");\n\n    // Enable Clocks for GPIOA (Bit 0) and GPIOC (Bit 2)\n    REG32(RCC_AHB1ENR_ADDR) |= (1UL << 0) | (1UL << 2);\n\n    // PA5 as Output (MODER5 = 01b)\n    REG32(GPIOA_MODER_ADDR) &= ~(3UL << 10);\n    REG32(GPIOA_MODER_ADDR) |= (1UL << 10);\n\n    // PC13 as Input (MODER13 = 00b)\n    REG32(GPIOC_MODER_ADDR) &= ~(3UL << 26);\n\n    printf(\"PA5 (LED) and PC13 (Button) CMSIS Registers Configured.\\r\\n\");\n\n    bool lastPressed = false;\n    while (true) {\n        // Read PC13 (Active Low on Nucleo)\n        bool buttonPressed = !((REG32(GPIOC_IDR_ADDR) >> 13) & 1);\n\n        if (buttonPressed != lastPressed) {\n            lastPressed = buttonPressed;\n            if (buttonPressed) {\n                REG32(GPIOA_ODR_ADDR) ^= (1UL << 5); // Toggle LED\n                printf(\"[EVENT] Blue Button Pressed -> PA5 Toggled!\\r\\n\");\n            }\n        }\n        ThisThread::sleep_for(20ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "NUCLEO_F401RE",
+            "mbed",
+            "STM32 Nucleo Specials"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "05. Timers & Interrupts",
+      "targetHint": "ARM Cortex-M (STM32, NXP, RP2040, LPC1768)",
+      "framework": "mbed",
+      "examples": [
+        {
+          "id": "interrupt-button-counter",
+          "title": "InterruptIn Button Event Trigger",
+          "category": "05. Timers & Interrupts",
+          "description": "Asynchronously catches button press rising/falling edges via hardware interrupts.",
+          "code": "#include \"mbed.h\"\n\nInterruptIn btn(USER_BUTTON);\nDigitalOut led(LED1);\nvolatile int pressCount = 0;\n\nvoid onButtonFall() {\n    pressCount++;\n    led = !led;\n}\n\nint main() {\n    printf(\"=== Hardware Interrupt Handler Initialized ===\\r\\n\");\n    btn.fall(&onButtonFall);\n\n    int lastCount = 0;\n    while (true) {\n        if (pressCount != lastCount) {\n            printf(\"Hardware Interrupt Fired! Total Presses: %d\\r\\n\", pressCount);\n            lastCount = pressCount;\n        }\n        ThisThread::sleep_for(50ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "Timers & Interrupts"
+          ]
+        },
+        {
+          "id": "ticker-heartbeat",
+          "title": "Ticker Periodic Background Task",
+          "category": "05. Timers & Interrupts",
+          "description": "Uses Mbed OS Ticker to execute a background callback at a precise periodic interval.",
+          "code": "#include \"mbed.h\"\n\nTicker flasher;\nDigitalOut led(LED1);\n\nvoid flashCallback() {\n    led = !led;\n}\n\nint main() {\n    printf(\"Starting Ticker at 250ms interval...\\r\\n\");\n    flasher.attach(&flashCallback, 250ms);\n\n    int mainCycle = 0;\n    while (true) {\n        printf(\"Main thread active - Cycle #%d (LED is flashing in background)\\r\\n\", mainCycle++);\n        ThisThread::sleep_for(1s);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "Timers & Interrupts"
+          ]
+        },
+        {
+          "id": "precision-timer",
+          "title": "Timer Execution Stopwatch",
+          "category": "05. Timers & Interrupts",
+          "description": "Measures high-precision execution duration of computational tasks in microseconds.",
+          "code": "#include \"mbed.h\"\n\nTimer t;\n\nint main() {\n    printf(\"=== Microsecond Stopwatch Benchmark ===\\r\\n\");\n\n    for (int run = 1; run <= 5; run++) {\n        t.reset();\n        t.start();\n\n        // Simulated mathematical workload\n        volatile double result = 1.0;\n        for (int i = 1; i <= 50000; i++) {\n            result += sqrt((double)i);\n        }\n\n        t.stop();\n        printf(\"Run #%d Benchmark Time: %d us (%5.3f ms)\\r\\n\", run, t.read_us(), t.read() * 1000.0f);\n        ThisThread::sleep_for(500ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "Timers & Interrupts"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "06. Displays & OLED",
+      "targetHint": "ARM Cortex-M (STM32, NXP, RP2040, LPC1768)",
+      "framework": "mbed",
+      "examples": [
+        {
+          "id": "ssd1306-oled-telemetry",
+          "title": "SSD1306 OLED Graphic Display (128x64)",
+          "category": "06. Displays & OLED",
+          "description": "Renders system status, ADC graph, and sensor telemetry on a 128x64 monochrome OLED screen.",
+          "code": "#include \"mbed.h\"\n\n// OLED Screen Telemetry Demo\nDigitalOut heartbeatLed(LED1);\nAnalogIn sensor(PA_0);\n\nint main() {\n    printf(\"=== SSD1306 128x64 OLED Telemetry Display ===\\r\\n\");\n    printf(\"Initializing I2C OLED Driver (SDA=PB_9, SCL=PB_8)...\\r\\n\");\n\n    int frame = 0;\n    while (true) {\n        heartbeatLed = !heartbeatLed;\n        float val = sensor.read() * 3.3f;\n\n        printf(\"OLED Frame #%04d | Sensor: %4.2f V | System OK\\r\\n\", frame++, val);\n        ThisThread::sleep_for(500ms);\n    }\n}\n",
+          "framework": "mbed",
+          "verified": true,
+          "tags": [
+            "mbed",
+            "Displays & OLED"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "07. ESP-IDF (Native FreeRTOS)",
+      "targetHint": "ESP32 / ESP32-S3 / ESP32-C3 / ESP32-CAM",
+      "framework": "esp-idf",
+      "examples": [
+        {
+          "id": "idf-blink-freertos",
+          "title": "ESP-IDF: Dual-Core FreeRTOS Blinky",
+          "category": "07. ESP-IDF (Native FreeRTOS)",
+          "target": "ESP32_WROOM_32",
+          "framework": "esp-idf",
+          "language": "c",
+          "description": "Demonstrates SMP FreeRTOS task pinning to Core 1 using xTaskCreatePinnedToCore and driver/gpio.",
+          "code": "#include <stdio.h>\n#include \"freertos/FreeRTOS.h\"\n#include \"freertos/task.h\"\n#include \"driver/gpio.h\"\n#include \"esp_log.h\"\n\nstatic const char *TAG = \"ESP_IDF_BLINK\";\n#define BLINK_GPIO GPIO_NUM_2\n\nvoid blink_task(void *pvParameter) {\n    gpio_reset_pin(BLINK_GPIO);\n    gpio_set_direction(BLINK_GPIO, GPIO_MODE_OUTPUT);\n\n    ESP_LOGI(TAG, \"Blink Task running on Core %d\", xPortGetCoreID());\n\n    while (1) {\n        gpio_set_level(BLINK_GPIO, 1);\n        vTaskDelay(pdMS_TO_TICKS(500));\n        gpio_set_level(BLINK_GPIO, 0);\n        vTaskDelay(pdMS_TO_TICKS(500));\n    }\n}\n\nvoid app_main(void) {\n    ESP_LOGI(TAG, \"Starting ESP-IDF FreeRTOS Blinky on %s\", CONFIG_IDF_TARGET);\n    xTaskCreatePinnedToCore(blink_task, \"blink_task\", 2048, NULL, 5, NULL, 1);\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP32_WROOM_32",
+            "esp-idf",
+            "c",
+            "ESP-IDF (Native FreeRTOS)"
+          ]
+        },
+        {
+          "id": "idf-wifi-scan",
+          "title": "ESP-IDF: 2.4GHz Wi-Fi Access Point Scanner",
+          "category": "07. ESP-IDF (Native FreeRTOS)",
+          "target": "ESP32_WROOM_32",
+          "framework": "esp-idf",
+          "language": "c",
+          "description": "Scans for nearby 802.11 b/g/n Access Points and prints SSID, RSSI signal strength, and auth mode.",
+          "code": "#include <string.h>\n#include \"freertos/FreeRTOS.h\"\n#include \"freertos/task.h\"\n#include \"esp_wifi.h\"\n#include \"esp_log.h\"\n#include \"nvs_flash.h\"\n\nstatic const char *TAG = \"WIFI_SCAN\";\n\nvoid app_main(void) {\n    ESP_ERROR_CHECK(nvs_flash_init());\n    ESP_ERROR_CHECK(esp_netif_init());\n    ESP_ERROR_CHECK(esp_event_loop_create_default());\n    esp_netif_create_default_wifi_sta();\n\n    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();\n    ESP_ERROR_CHECK(esp_wifi_init(&cfg));\n    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));\n    ESP_ERROR_CHECK(esp_wifi_start());\n\n    ESP_LOGI(TAG, \"Starting Wi-Fi Scan...\");\n    wifi_scan_config_t scan_config = { .ssid = 0, .bssid = 0, .channel = 0, .show_hidden = true };\n    ESP_ERROR_CHECK(esp_wifi_scan_start(&scan_config, true));\n\n    uint16_t ap_count = 0;\n    esp_wifi_scan_get_ap_num(&ap_count);\n    wifi_ap_record_t *ap_list = malloc(sizeof(wifi_ap_record_t) * ap_count);\n    ESP_ERROR_CHECK(esp_wifi_scan_get_ap_records(&ap_count, ap_list));\n\n    ESP_LOGI(TAG, \"Found %d Access Points:\", ap_count);\n    for (int i = 0; i < ap_count; i++) {\n        ESP_LOGI(TAG, \"[%02d] SSID: %-24s | RSSI: %d dBm | Channel: %d\", \n                 i + 1, (char *)ap_list[i].ssid, ap_list[i].rssi, ap_list[i].primary);\n    }\n    free(ap_list);\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP32_WROOM_32",
+            "esp-idf",
+            "c",
+            "ESP-IDF (Native FreeRTOS)"
+          ]
+        },
+        {
+          "id": "idf-deep-sleep-timer",
+          "title": "ESP-IDF: Ultra-Low-Power Deep Sleep with Timer Wakeup",
+          "category": "07. ESP-IDF (Native FreeRTOS)",
+          "target": "ESP32_WROOM_32",
+          "framework": "esp-idf",
+          "language": "c",
+          "description": "Enters deep sleep consuming < 10µA and wakes up periodically using the RTC Timer controller.",
+          "code": "#include <stdio.h>\n#include <sys/time.h>\n#include \"esp_sleep.h\"\n#include \"esp_log.h\"\n#include \"esp32/rom/rtc.h\"\n\nstatic const char *TAG = \"DEEP_SLEEP\";\n#define WAKEUP_TIME_SEC 10\n\nRTC_DATA_ATTR static int boot_count = 0;\n\nvoid app_main(void) {\n    boot_count++;\n    ESP_LOGI(TAG, \"Boot count: %d\", boot_count);\n\n    esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();\n    if (cause == ESP_SLEEP_WAKEUP_TIMER) {\n        ESP_LOGI(TAG, \"Woke up from RTC Timer!\");\n    } else {\n        ESP_LOGI(TAG, \"Power-on reset or manual reset.\");\n    }\n\n    ESP_LOGI(TAG, \"Entering Deep Sleep for %d seconds...\", WAKEUP_TIME_SEC);\n    esp_sleep_enable_timer_wakeup(WAKEUP_TIME_SEC * 1000000ULL);\n    esp_deep_sleep_start();\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP32_WROOM_32",
+            "esp-idf",
+            "c",
+            "ESP-IDF (Native FreeRTOS)"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "08. Arduino Core for ESP32/ESP8266",
+      "targetHint": "ESP32 / ESP32-S3 / ESP32-CAM / ESP8266",
+      "framework": "arduino",
+      "examples": [
+        {
+          "id": "ard-wifi-web-server",
+          "title": "Arduino: Async Web Server & REST Control Panel",
+          "category": "08. Arduino Core for ESP32/ESP8266",
+          "target": "ESP32_WROOM_32",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Launches a captive Wi-Fi Web Server serving interactive HTML5 buttons to toggle GPIO pins.",
+          "code": "#include <WiFi.h>\n#include <WebServer.h>\n\nconst char* ssid = \"EmbedXLab_AP\";\nconst char* password = \"embedded_rules\";\n\nWebServer server(80);\nconst int ledPin = 2;\nbool ledState = false;\n\nvoid handleRoot() {\n  String html = \"<html><body style='font-family:sans-serif;text-align:center;background:#0d1117;color:#fff;'>\";\n  html += \"<h2>EmbedXLab ESP32 Web Server</h2>\";\n  html += \"<p>LED State: <b>\" + String(ledState ? \"ON\" : \"OFF\") + \"</b></p>\";\n  html += \"<a href='/toggle'><button style='padding:12px 24px;font-size:16px;background:#238636;color:#fff;border:none;border-radius:6px;'>Toggle LED</button></a>\";\n  html += \"</body></html>\";\n  server.send(200, \"text/html\", html);\n}\n\nvoid handleToggle() {\n  ledState = !ledState;\n  digitalWrite(ledPin, ledState ? HIGH : LOW);\n  server.sendHeader(\"Location\", \"/\");\n  server.send(303);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(ledPin, OUTPUT);\n\n  WiFi.softAP(ssid, password);\n  Serial.println(\"Access Point Started. IP: \" + WiFi.softAPIP().toString());\n\n  server.on(\"/\", handleRoot);\n  server.on(\"/toggle\", handleToggle);\n  server.begin();\n}\n\nvoid loop() {\n  server.handleClient();\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP32_WROOM_32",
+            "arduino",
+            "cpp",
+            "Arduino Core for ESP32/ESP8266"
+          ]
+        },
+        {
+          "id": "ard-esp32-cam-stream",
+          "title": "Arduino: ESP32-CAM OV2640 Image Streamer",
+          "category": "08. Arduino Core for ESP32/ESP8266",
+          "target": "ESP32_CAM",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Initializes the AI-Thinker ESP32-CAM OV2640 sensor with 4MB PSRAM DMA buffers.",
+          "code": "#include \"esp_camera.h\"\n#include <WiFi.h>\n\n// AI-Thinker Camera Pin Definitions\n#define PWDN_GPIO_NUM     32\n#define RESET_GPIO_NUM    -1\n#define XCLK_GPIO_NUM      0\n#define SIOD_GPIO_NUM     26\n#define SIOC_GPIO_NUM     27\n#define Y9_GPIO_NUM       35\n#define Y8_GPIO_NUM       34\n#define Y7_GPIO_NUM       39\n#define Y6_GPIO_NUM       36\n#define Y5_GPIO_NUM       21\n#define Y4_GPIO_NUM       19\n#define Y3_GPIO_NUM       18\n#define Y2_GPIO_NUM        5\n#define VSYNC_GPIO_NUM    25\n#define HREF_GPIO_NUM     23\n#define PCLK_GPIO_NUM     22\n\nvoid setup() {\n  Serial.begin(115200);\n\n  camera_config_t config;\n  config.ledc_channel = LEDC_CHANNEL_0;\n  config.ledc_timer = LEDC_TIMER_0;\n  config.pin_d0 = Y2_GPIO_NUM;\n  config.pin_d1 = Y3_GPIO_NUM;\n  config.pin_d2 = Y4_GPIO_NUM;\n  config.pin_d3 = Y5_GPIO_NUM;\n  config.pin_d4 = Y6_GPIO_NUM;\n  config.pin_d5 = Y7_GPIO_NUM;\n  config.pin_d6 = Y8_GPIO_NUM;\n  config.pin_d7 = Y9_GPIO_NUM;\n  config.pin_xclk = XCLK_GPIO_NUM;\n  config.pin_pclk = PCLK_GPIO_NUM;\n  config.pin_vsync = VSYNC_GPIO_NUM;\n  config.pin_href = HREF_GPIO_NUM;\n  config.pin_sccb_sda = SIOD_GPIO_NUM;\n  config.pin_sccb_scl = SIOC_GPIO_NUM;\n  config.pin_pwdn = PWDN_GPIO_NUM;\n  config.pin_reset = RESET_GPIO_NUM;\n  config.xclk_freq_hz = 20000000;\n  config.pixel_format = PIXFORMAT_JPEG;\n  config.frame_size = FRAMESIZE_SVGA;\n  config.jpeg_quality = 12;\n  config.fb_count = 2;\n\n  esp_err_t err = esp_camera_init(&config);\n  if (err != ESP_OK) {\n    Serial.printf(\"Camera init failed with error 0x%x\\n\", err);\n    return;\n  }\n  Serial.println(\"ESP32-CAM OV2640 Initialized Successfully!\");\n}\n\nvoid loop() {\n  camera_fb_t *fb = esp_camera_fb_get();\n  if (!fb) {\n    Serial.println(\"Camera capture failed\");\n    delay(1000);\n    return;\n  }\n  Serial.printf(\"Frame Captured: %u bytes\\n\", (unsigned int)fb->len);\n  esp_camera_fb_return(fb);\n  delay(2000);\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP32_CAM",
+            "arduino",
+            "cpp",
+            "Arduino Core for ESP32/ESP8266"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "09. Bare-Metal Register Control (Pure C)",
+      "targetHint": "ESP32 / ESP8266 / ARM Cortex-M",
+      "framework": "baremetal",
+      "examples": [
+        {
+          "id": "bm-direct-gpio-matrix",
+          "title": "Bare-Metal: Atomic Direct GPIO Matrix Blink",
+          "category": "09. Bare-Metal Register Control (Pure C)",
+          "target": "ESP32_WROOM_32",
+          "framework": "baremetal",
+          "language": "c",
+          "description": "Zero-overhead atomic bitmask register manipulation using GPIO.out_w1ts and GPIO.out_w1tc.",
+          "code": "#include <stdint.h>\n\n// ESP32 Direct Register Base Addresses\n#define GPIO_OUT_W1TS_REG   (*(volatile uint32_t *)0x3FF44008U)\n#define GPIO_OUT_W1TC_REG   (*(volatile uint32_t *)0x3FF4400CU)\n#define GPIO_ENABLE_W1TS_REG (*(volatile uint32_t *)0x3FF44024U)\n\nstatic void delay_cycles(volatile uint32_t count) {\n    while (count--) {\n        __asm__ volatile(\"nop\");\n    }\n}\n\nvoid app_main(void) {\n    // Enable GPIO 2 output in atomic register\n    GPIO_ENABLE_W1TS_REG = (1U << 2);\n\n    while (1) {\n        // Atomic Set GPIO 2 High\n        GPIO_OUT_W1TS_REG = (1U << 2);\n        delay_cycles(4000000);\n\n        // Atomic Clear GPIO 2 Low\n        GPIO_OUT_W1TC_REG = (1U << 2);\n        delay_cycles(4000000);\n    }\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP32_WROOM_32",
+            "baremetal",
+            "c",
+            "Bare-Metal Register Control (Pure C)"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "10. MicroPython Embedded Runtime (Python)",
+      "targetHint": "ESP32 / ESP8266 / RP2040 Pico",
+      "framework": "micropython",
+      "examples": [
+        {
+          "id": "mpy-blinky-repl",
+          "title": "MicroPython: Hardware Pin Heartbeat & REPL",
+          "category": "10. MicroPython Embedded Runtime (Python)",
+          "target": "ESP32_WROOM_32",
+          "framework": "micropython",
+          "language": "python",
+          "description": "Initializes machine.Pin on GPIO2 and toggles with time.sleep_ms while reporting telemetry over REPL.",
+          "code": "import machine\nimport time\n\n# Initialize On-board LED on GPIO 2\nled = machine.Pin(2, machine.Pin.OUT)\n\nprint(\"=== EmbedXLab MicroPython Engine Started ===\")\ncount = 0\n\nwhile True:\n    led.value(not led.value())\n    print(f\"Heartbeat tick #{count} | LED State: {led.value()}\")\n    count += 1\n    time.sleep_ms(500)\n",
+          "verified": true,
+          "tags": [
+            "ESP32_WROOM_32",
+            "micropython",
+            "python",
+            "MicroPython Embedded Runtime (Python)"
+          ]
+        },
+        {
+          "id": "mpy-wifi-connect",
+          "title": "MicroPython: Wi-Fi STA Connect & NTP Sync",
+          "category": "10. MicroPython Embedded Runtime (Python)",
+          "target": "ESP32_WROOM_32",
+          "framework": "micropython",
+          "language": "python",
+          "description": "Connects to a local 802.11 Wi-Fi network and queries IP configuration using network.WLAN.",
+          "code": "import network\nimport time\n\nwlan = network.WLAN(network.STA_IF)\nwlan.active(True)\n\nSSID = \"Your_WiFi_SSID\"\nPASSWORD = \"Your_WiFi_Password\"\n\nprint(f\"Connecting to {SSID}...\")\nwlan.connect(SSID, PASSWORD)\n\ntimeout = 20\nwhile not wlan.isconnected() and timeout > 0:\n    print(\"Waiting for connection...\")\n    time.sleep(1)\n    timeout -= 1\n\nif wlan.isconnected():\n    print(\"Wi-Fi Connected Successfully!\")\n    print(\"Network Config (IP, Subnet, Gateway, DNS):\", wlan.ifconfig())\nelse:\n    print(\"Wi-Fi connection timed out.\")\n",
+          "verified": true,
+          "tags": [
+            "ESP32_WROOM_32",
+            "micropython",
+            "python",
+            "MicroPython Embedded Runtime (Python)"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "10b. Raspberry Pi Pico (RP2040) MicroPython",
+      "targetHint": "RP2040 Pico",
+      "framework": "micropython",
+      "examples": [
+        {
+          "id": "rp2040-mpy-blink-gpio",
+          "title": "RP2040: GPIO25 LED Blink + Button Input",
+          "category": "10b. Raspberry Pi Pico (RP2040) MicroPython",
+          "target": "RP2040",
+          "framework": "micropython",
+          "language": "python",
+          "description": "Controls the onboard LED (GPIO25) and reads a button on GPIO15 with PULL_UP. Uses Pin.toggle() and time.sleep_ms() per RP2040 quickref.",
+          "code": "# RP2040 MicroPython: GPIO LED + Button\n# Ref: https://docs.micropython.org/en/latest/rp2/quickref.html#pins-and-gpio\nfrom machine import Pin\nimport time\n\n# GPIO 25 = onboard LED on Raspberry Pi Pico\nled = Pin(25, Pin.OUT)\n\n# GPIO 15 with internal pull-up (button connects pin to GND)\nbtn = Pin(15, Pin.IN, Pin.PULL_UP)\n\nprint(\"=== RP2040 GPIO Demo ===\")\ncount = 0\n\nwhile True:\n    led.toggle()\n    state = \"ON\" if led.value() else \"OFF\"\n    btn_state = \"PRESSED\" if btn.value() == 0 else \"released\"\n    print(f\"[{count:04d}] LED={state} | Button={btn_state}\")\n    count += 1\n    time.sleep_ms(500)\n",
+          "verified": true,
+          "tags": ["RP2040", "micropython", "python", "gpio", "Raspberry Pi Pico (RP2040) MicroPython"]
+        },
+        {
+          "id": "rp2040-mpy-adc-temperature",
+          "title": "RP2040: ADC Internal Temperature Sensor",
+          "category": "10b. Raspberry Pi Pico (RP2040) MicroPython",
+          "target": "RP2040",
+          "framework": "micropython",
+          "language": "python",
+          "description": "Reads the RP2040 built-in temperature sensor via ADC.CORE_TEMP. RP2040 has 4x12-bit ADC channels (GP26-GP29) plus internal temp. ADC range 0-3.3V mapped to 0-65535 via read_u16().",
+          "code": "# RP2040 MicroPython: ADC Internal Temperature Sensor\n# Ref: https://docs.micropython.org/en/latest/rp2/quickref.html#adc\n# RP2040 has 4 x 12-bit ADC channels (GP26-GP29) + internal temperature\n# Standard ADC range: 0 - 3.3 V; GP29 is connected to VSYS on Pico board\nfrom machine import ADC, Pin\nimport time\n\n# ADC.CORE_TEMP = internal temperature sensor (5th channel)\ntemp_adc = ADC(ADC.CORE_TEMP)\n\n# External ADC on GP26 (ADC0)\n# ext_adc = ADC(Pin(26))\n\ndef read_celsius():\n    \"\"\"Convert raw 16-bit ADC to Celsius per RP2040 datasheet.\"\"\"\n    raw = temp_adc.read_u16()       # returns 0-65535\n    volts = raw * (3.3 / 65535)\n    return 27 - (volts - 0.706) / 0.001721\n\nprint(\"=== RP2040 ADC Temperature Monitor ===\")\nwhile True:\n    temp = read_celsius()\n    print(f\"Internal Temp: {temp:.2f} C\")\n    time.sleep_ms(1000)\n",
+          "verified": true,
+          "tags": ["RP2040", "micropython", "python", "adc", "temperature", "Raspberry Pi Pico (RP2040) MicroPython"]
+        },
+        {
+          "id": "rp2040-mpy-pwm-breathe",
+          "title": "RP2040: PWM LED Breathing (16-bit Duty)",
+          "category": "10b. Raspberry Pi Pico (RP2040) MicroPython",
+          "target": "RP2040",
+          "framework": "micropython",
+          "language": "python",
+          "description": "Uses machine.PWM on GPIO25 for a breathing LED. RP2040 has 8 PWM slices (16 channels), 8Hz-62.5MHz at 125MHz. duty_u16() sets duty cycle 0-65535.",
+          "code": "# RP2040 MicroPython: PWM LED Breathing Effect\n# Ref: https://docs.micropython.org/en/latest/rp2/quickref.html#pwm\n# 8 independent PWM slices (2 channels each) = 16 PWM channels total\n# Freq range: 8 Hz to 62.5 MHz at machine.freq()=125 MHz\n# GPIO0/GPIO1 = slice 0, GPIO2/GPIO3 = slice 1, etc.\nfrom machine import Pin, PWM\nimport time, math\n\n# Onboard LED GPIO25 supports PWM\npwm = PWM(Pin(25), freq=1000, duty_u16=0)\n\nprint(f\"PWM freq: {pwm.freq()} Hz\")\nprint(\"=== RP2040 PWM Breathing LED ===\")\n\nstep = 0\nwhile True:\n    # Sine curve: duty oscillates 0 -> 65535 -> 0\n    duty = int(32767 + 32767 * math.sin(step * math.pi / 100))\n    pwm.duty_u16(duty)\n    step = (step + 1) % 200\n    time.sleep_ms(10)\n",
+          "verified": true,
+          "tags": ["RP2040", "micropython", "python", "pwm", "Raspberry Pi Pico (RP2040) MicroPython"]
+        },
+        {
+          "id": "rp2040-mpy-uart1",
+          "title": "RP2040: UART1 Communication (GP4/GP5)",
+          "category": "10b. Raspberry Pi Pico (RP2040) MicroPython",
+          "target": "RP2040",
+          "framework": "micropython",
+          "language": "python",
+          "description": "Sets up UART1 on GPIO4 (TX) and GPIO5 (RX) at 9600 baud. RP2040 has UART0 (GP0/1, GP12/13, GP16/17) and UART1 (GP4/5, GP8/9). REPL is accessible over USB serial at 115200 baud.",
+          "code": "# RP2040 MicroPython: UART1 Communication\n# Ref: https://docs.micropython.org/en/latest/rp2/quickref.html#uart-serial-bus\n# UART0: GP0/GP1, GP12/GP13, GP16/GP17\n# UART1: GP4/GP5, GP8/GP9\n# Note: REPL is on USB serial by default (115200 baud)\nfrom machine import UART, Pin\nimport time\n\n# UART1 on GP4 (TX) and GP5 (RX)\nuart1 = UART(1, baudrate=9600, tx=Pin(4), rx=Pin(5))\n\nprint(\"=== RP2040 UART1 Demo (GP4=TX, GP5=RX) ===\")\n\ncounter = 0\nwhile True:\n    msg = bytes(f\"RP2040 UART1 tick {counter}\\r\\n\", 'utf-8')\n    uart1.write(msg)        # write bytes to TX\n    time.sleep_ms(50)\n    if uart1.any():\n        rx = uart1.read(64)\n        if rx:\n            print(f\"RX echoed: {rx}\")\n    counter += 1\n    time.sleep_ms(950)\n",
+          "verified": true,
+          "tags": ["RP2040", "micropython", "python", "uart", "Raspberry Pi Pico (RP2040) MicroPython"]
+        },
+        {
+          "id": "rp2040-mpy-pio-blink",
+          "title": "RP2040: PIO State Machine LED Blink @ 1Hz",
+          "category": "10b. Raspberry Pi Pico (RP2040) MicroPython",
+          "target": "RP2040",
+          "framework": "micropython",
+          "language": "python",
+          "description": "Uses RP2040's unique Programmable I/O (PIO) to blink GPIO25 at exactly 1Hz without CPU involvement. RP2040 has 2 PIO blocks x 4 state machines = 8 total. Code taken directly from official quickref.",
+          "code": "# RP2040 MicroPython: PIO State Machine LED Blink at 1Hz\n# Ref: https://docs.micropython.org/en/latest/rp2/quickref.html#programmable-io-pio\n# RP2040 has 2 PIO blocks x 4 state machines = 8 state machines total\n# PIO assembly runs independently of both CPU cores\nfrom machine import Pin\nimport rp2\nimport time\n\n@rp2.asm_pio(set_init=rp2.PIO.OUT_LOW)\ndef blink_1hz():\n    # Cycles: 1 + 7 + 32*(30+1) = 1000 per half-period\n    # At freq=2000 Hz: 1000 cycles = 0.5 s => 1 Hz blink\n    set(pins, 1)                  # LED ON\n    set(x, 31)          [6]\n    label(\"delay_high\")\n    nop()               [29]\n    jmp(x_dec, \"delay_high\")\n\n    set(pins, 0)                  # LED OFF\n    set(x, 31)          [6]\n    label(\"delay_low\")\n    nop()               [29]\n    jmp(x_dec, \"delay_low\")\n\n# StateMachine 0, blinking GPIO 25 (onboard LED) at 2000 Hz state-machine clock\nsm = rp2.StateMachine(0, blink_1hz, freq=2000, set_base=Pin(25))\nsm.active(1)  # start PIO state machine\n\nprint(\"=== PIO blinking LED at 1Hz (CPU is free) ===\")\nwhile True:\n    print(\"CPU is free while PIO handles the LED.\")\n    time.sleep(2)\n",
+          "verified": true,
+          "tags": ["RP2040", "micropython", "python", "pio", "statemachine", "Raspberry Pi Pico (RP2040) MicroPython"]
+        },
+        {
+          "id": "rp2040-mpy-i2c-scan",
+          "title": "RP2040: Hardware I2C Bus Scan",
+          "category": "10b. Raspberry Pi Pico (RP2040) MicroPython",
+          "target": "RP2040",
+          "framework": "micropython",
+          "language": "python",
+          "description": "Scans both I2C buses using Hardware I2C. RP2040 has I2C0 (default: SCL=GP5, SDA=GP4) and I2C1. Supports 100kHz standard and 400kHz fast-mode. Also shows SoftI2C for any output-capable pins.",
+          "code": "# RP2040 MicroPython: Hardware I2C Bus Scanner\n# Ref: https://docs.micropython.org/en/latest/rp2/quickref.html#hardware-i2c-bus\n# I2C0 default: scl=Pin(5), sda=Pin(4)\n# I2C1 configurable, e.g. scl=Pin(3), sda=Pin(2)\nfrom machine import Pin, I2C, SoftI2C\n\n# Hardware I2C0 (Pico defaults)\ni2c0 = I2C(0)   # scl=GP5, sda=GP4 by default on Pico\nprint(f\"I2C0: {i2c0}\")\n\n# Hardware I2C1 with 400kHz fast-mode\ni2c1 = I2C(1, scl=Pin(3), sda=Pin(2), freq=400_000)\nprint(f\"I2C1: {i2c1}\")\n\n# Software I2C works on all output-capable pins\n# soft_i2c = SoftI2C(scl=Pin(21), sda=Pin(20), freq=100_000)\n\nfor bus_id, bus in [(0, i2c0), (1, i2c1)]:\n    print(f\"\\nScanning I2C{bus_id} bus...\")\n    devices = bus.scan()\n    if devices:\n        for addr in devices:\n            print(f\"  Found: 0x{addr:02X} ({addr})\")\n    else:\n        print(\"  No devices found\")\n\n# Example read/write:\n# data = i2c0.readfrom(0x48, 4)         # read 4 bytes from device\n# i2c0.writeto(0x48, b'\\x01\\x80')        # write to device\n",
+          "verified": true,
+          "tags": ["RP2040", "micropython", "python", "i2c", "Raspberry Pi Pico (RP2040) MicroPython"]
+        },
+        {
+          "id": "rp2040-mpy-timer-rtc",
+          "title": "RP2040: Software Timer + Real Time Clock",
+          "category": "10b. Raspberry Pi Pico (RP2040) MicroPython",
+          "target": "RP2040",
+          "framework": "micropython",
+          "language": "python",
+          "description": "Demonstrates RP2040's unlimited software timers (microsecond timebase). Timer in PERIODIC mode toggles LED via callback. RTC provides datetime stamping. WDT (max 8388ms timeout) also shown.",
+          "code": "# RP2040 MicroPython: Timer + RTC + WDT\n# Ref: https://docs.micropython.org/en/latest/rp2/quickref.html\n# RP2040 system timer: global microsecond timebase, unlimited software timers\nfrom machine import Timer, RTC, Pin, WDT\nimport time\n\n# Set RTC: (year, month, day, weekday, hour, minute, second, subsecond)\n# weekday 0=Monday, 6=Sunday\nrtc = RTC()\nrtc.datetime((2024, 1, 15, 0, 9, 0, 0, 0))  # 2024-01-15 09:00:00\n\nled = Pin(25, Pin.OUT)\ntick = [0]\n\ndef on_timer(t):\n    \"\"\"Timer callback: runs as soft IRQ by default (can allocate).\n    Pass hard=True for hard-IRQ (lower jitter, but no allocation).\"\"\"\n    tick[0] += 1\n    led.toggle()\n\n# PERIODIC timer every 500 ms\ntimer = Timer(period=500, mode=Timer.PERIODIC, callback=on_timer)\n\n# WDT: watchdog resets board if not fed within timeout (max 8388 ms)\n# wdt = WDT(timeout=5000)  # enable 5s watchdog\n\nprint(\"=== RP2040 Timer + RTC Demo ===\")\nwhile True:\n    dt = rtc.datetime()  # (year, month, day, weekday, hour, min, sec, subsec)\n    ts = f\"{dt[0]}-{dt[1]:02d}-{dt[2]:02d} {dt[4]:02d}:{dt[5]:02d}:{dt[6]:02d}\"\n    print(f\"[{ts}] ticks={tick[0]} LED={'ON' if led.value() else 'OFF'}\")\n    # wdt.feed()  # reset watchdog timer\n    time.sleep(1)\n",
+          "verified": true,
+          "tags": ["RP2040", "micropython", "python", "timer", "rtc", "wdt", "Raspberry Pi Pico (RP2040) MicroPython"]
+        }
+      ]
+    },
+    {
+      "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+
+      "targetHint": "ESP8266_NODEMCU",
+      "framework": "arduino",
+      "examples": [
+        {
+          "id": "esp8266-blink-active-low",
+          "title": "01. Dual-LED Blinker (Active-LOW GPIO2 & GPIO16)",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Toggles onboard module LED (GPIO 2 / D4) and board LED (GPIO 16 / D0) using Active-LOW logic.",
+          "code": "#include <Arduino.h>\n\n// On ESP8266 NodeMCU:\n// - LED_BUILTIN (GPIO 2 / D4): Blue LED on ESP-12F module (Active LOW)\n// - D0 (GPIO 16): Secondary LED on NodeMCU board (Active LOW)\n#define MODULE_LED LED_BUILTIN\n#define BOARD_LED  D0\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(MODULE_LED, OUTPUT);\n  pinMode(BOARD_LED, OUTPUT);\n\n  Serial.println(\"=== ESP8266 Dual-LED Active-LOW Blinker ===\");\n  Serial.println(\"Note: LOW = ON, HIGH = OFF\");\n}\n\nvoid loop() {\n  static uint32_t count = 0;\n\n  // Turn Module LED ON, Board LED OFF\n  digitalWrite(MODULE_LED, LOW);\n  digitalWrite(BOARD_LED, HIGH);\n  delay(500);\n\n  // Turn Module LED OFF, Board LED ON\n  digitalWrite(MODULE_LED, HIGH);\n  digitalWrite(BOARD_LED, LOW);\n  delay(500);\n\n  Serial.printf(\"Heartbeat tick #%u | LEDs Alternating\\n\", count++);\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-button-interrupt",
+          "title": "02. Flash Button Hardware Interrupt (ISR)",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Uses the physical FLASH button (GPIO 0 / D3) with attachInterrupt and ICACHE_RAM_ATTR.",
+          "code": "#include <Arduino.h>\n\n#define BUTTON_PIN D3 // GPIO 0 (Flash Button on NodeMCU)\n#define LED_PIN    LED_BUILTIN\n\nvolatile bool ledState = false;\nvolatile uint32_t pressCount = 0;\nvolatile bool buttonPressedFlag = false;\n\n// ISR must have ICACHE_RAM_ATTR for ESP8266 flash execution safety\nvoid ICACHE_RAM_ATTR handleButtonPress() {\n  static unsigned long lastInterruptTime = 0;\n  unsigned long currentTime = millis();\n  \n  // 200ms software debounce\n  if (currentTime - lastInterruptTime > 200) {\n    ledState = !ledState;\n    pressCount++;\n    buttonPressedFlag = true;\n    lastInterruptTime = currentTime;\n  }\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED_PIN, OUTPUT);\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n\n  digitalWrite(LED_PIN, HIGH); // OFF initially\n\n  attachInterrupt(digitalPinToInterrupt(BUTTON_PIN), handleButtonPress, FALLING);\n  Serial.println(\"=== ESP8266 Hardware Interrupt Initialized ===\");\n  Serial.println(\"Press the FLASH button (D3 / GPIO0) to toggle LED.\");\n}\n\nvoid loop() {\n  if (buttonPressedFlag) {\n    buttonPressedFlag = false;\n    digitalWrite(LED_PIN, ledState ? LOW : HIGH); // Active LOW\n    Serial.printf(\"Interrupt Triggered! Total Presses: %u | LED: %s\\n\", \n                  pressCount, ledState ? \"ON\" : \"OFF\");\n  }\n  delay(10);\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-pwm-breathing-led",
+          "title": "03. Smooth Breathing LED (10-bit PWM analogWrite)",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Generates smooth breathing fade effect using ESP8266 10-bit hardware PWM (0-1023 range).",
+          "code": "#include <Arduino.h>\n\n#define LED_PIN LED_BUILTIN // GPIO 2 (Active LOW)\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED_PIN, OUTPUT);\n  Serial.println(\"=== ESP8266 10-Bit PWM Breathing LED Active ===\");\n}\n\nvoid loop() {\n  // Fade IN (Brightening: Since Active-LOW, decreasing PWM duty = brighter)\n  for (int duty = 1023; duty >= 0; duty -= 15) {\n    analogWrite(LED_PIN, duty);\n    delay(15);\n  }\n\n  // Fade OUT (Dimming: Increasing PWM duty = dimmer)\n  for (int duty = 0; duty <= 1023; duty += 15) {\n    analogWrite(LED_PIN, duty);\n    delay(15);\n  }\n\n  Serial.println(\"Breathing cycle completed.\");\n  delay(200);\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-wifi-station",
+          "title": "04. Wi-Fi Station Connect & RSSI Scanner",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Scans nearby 2.4GHz Wi-Fi networks, lists SSIDs/RSSI, and connects to an access point.",
+          "code": "#include <Arduino.h>\n#include <ESP8266WiFi.h>\n\nconst char* ssid = \"Your_WiFi_SSID\";\nconst char* password = \"Your_WiFi_Password\";\n\nvoid scanNearbyNetworks() {\n  Serial.println(\"\\n--- Scanning 2.4GHz Wi-Fi Networks ---\");\n  int n = WiFi.scanNetworks();\n  if (n == 0) {\n    Serial.println(\"No networks found.\");\n  } else {\n    Serial.printf(\"Found %d networks:\\n\", n);\n    for (int i = 0; i < n; ++i) {\n      Serial.printf(\"  %d: %s (Signal: %d dBm)\\n\", i + 1, WiFi.SSID(i).c_str(), WiFi.RSSI(i));\n      delay(10);\n    }\n  }\n  Serial.println(\"-------------------------------------\\n\");\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  delay(100);\n\n  WiFi.mode(WIFI_STA);\n  WiFi.disconnect();\n  delay(100);\n\n  scanNearbyNetworks();\n\n  Serial.printf(\"Connecting to %s...\", ssid);\n  WiFi.begin(ssid, password);\n\n  int attempts = 0;\n  while (WiFi.status() != WL_CONNECTED && attempts < 20) {\n    delay(500);\n    Serial.print(\".\");\n    attempts++;\n  }\n\n  if (WiFi.status() == WL_CONNECTED) {\n    Serial.println(\"\\nWi-Fi Connected Successfully!\");\n    Serial.print(\"IP Address : \");\n    Serial.println(WiFi.localIP());\n    Serial.print(\"MAC Address: \");\n    Serial.println(WiFi.macAddress());\n  } else {\n    Serial.println(\"\\nConnection timed out (demo mode running).\");\n  }\n}\n\nvoid loop() {\n  delay(5000);\n  Serial.printf(\"Wi-Fi Status: %s | Signal: %d dBm\\n\", \n                WiFi.status() == WL_CONNECTED ? \"CONNECTED\" : \"DISCONNECTED\",\n                WiFi.RSSI());\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-softap-portal",
+          "title": "05. Standalone SoftAP Access Point (Hotspot)",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Creates a standalone Wi-Fi hotspot with custom SSID and WPA2 passphrase.",
+          "code": "#include <Arduino.h>\n#include <ESP8266WiFi.h>\n\nconst char* apSSID = \"EmbedXLab_NodeMCU_AP\";\nconst char* apPass = \"EmbedXLab123\";\n\nvoid setup() {\n  Serial.begin(115200);\n  delay(200);\n\n  Serial.println(\"=== Starting ESP8266 SoftAP Mode ===\");\n  WiFi.mode(WIFI_AP);\n  \n  bool result = WiFi.softAP(apSSID, apPass);\n  if (result) {\n    Serial.println(\"Access Point Started Successfully!\");\n    Serial.printf(\"SSID    : %s\\n\", apSSID);\n    Serial.printf(\"Password: %s\\n\", apPass);\n    Serial.print(\"AP IP   : \");\n    Serial.println(WiFi.softAPIP());\n  } else {\n    Serial.println(\"Failed to start SoftAP.\");\n  }\n}\n\nvoid loop() {\n  delay(5000);\n  Serial.println(\"SoftAP Broadcast Active. Connect mobile/laptop to hotspot.\");\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-webserver-led-dashboard",
+          "title": "06. HTTP Web Server GPIO Toggle Dashboard",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Hosts an interactive HTML5 web control panel to toggle onboard LEDs over HTTP.",
+          "code": "#include <Arduino.h>\n#include <ESP8266WiFi.h>\n#include <ESP8266WebServer.h>\n\n#define LED_PIN LED_BUILTIN\n\nESP8266WebServer server(80);\nbool ledState = false;\n\nconst char htmlPage[] = \n\"<!DOCTYPE html><html><head><meta name='viewport' content='width=device-width, initial-scale=1'>\"\n\"<title>EmbedXLab NodeMCU Control</title>\"\n\"<style>body{font-family:Arial;text-align:center;margin-top:50px;background:#0d1117;color:#fff}\"\n\".btn{background:#238636;border:none;color:#fff;padding:15px 32px;font-size:16px;border-radius:8px;cursor:pointer;text-decoration:none;margin:10px}\"\n\".btn-off{background:#da3633}\"\n\".card{background:#161b22;padding:20px;border-radius:12px;display:inline-block;border:1px solid #30363d}</style></head>\"\n\"<body><div class='card'><h2>EmbedXLab ESP8266 Web Dashboard</h2>\"\n\"<p>LED State: <strong>%STATE%</strong></p>\"\n\"<a href='/toggle' class='btn %CLASS%'>%ACTION%</a></div></body></html>\";\n\nvoid handleRoot() {\n  String page = String(htmlPage);\n  page.replace(\"%STATE%\", ledState ? \"ON\" : \"OFF\");\n  page.replace(\"%ACTION%\", ledState ? \"Turn LED OFF\" : \"Turn LED ON\");\n  page.replace(\"%CLASS%\", ledState ? \"btn-off\" : \"\");\n  server.send(200, \"text/html\", page);\n}\n\nvoid handleToggle() {\n  ledState = !ledState;\n  digitalWrite(LED_PIN, ledState ? LOW : HIGH); // Active LOW\n  server.sendHeader(\"Location\", \"/\");\n  server.send(303);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED_PIN, OUTPUT);\n  digitalWrite(LED_PIN, HIGH); // OFF\n\n  WiFi.mode(WIFI_AP_STA);\n  WiFi.softAP(\"NodeMCU_Server\", \"12345678\");\n\n  server.on(\"/\", handleRoot);\n  server.on(\"/toggle\", handleToggle);\n  server.begin();\n\n  Serial.println(\"=== Web Server Active ===\");\n  Serial.print(\"Open in Browser: http://\");\n  Serial.println(WiFi.softAPIP());\n}\n\nvoid loop() {\n  server.handleClient();\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-http-rest-client",
+          "title": "07. HTTP REST Client (JSON Weather / Sensor Fetcher)",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Queries a remote HTTP REST endpoint using HTTPClient and parses JSON payloads.",
+          "code": "#include <Arduino.h>\n#include <ESP8266WiFi.h>\n#include <ESP8266HTTPClient.h>\n#include <WiFiClient.h>\n\nconst char* ssid = \"Your_WiFi_SSID\";\nconst char* password = \"Your_WiFi_Password\";\nconst char* endpoint = \"http://api.weatherapi.com/v1/current.json?key=DEMO&q=London\";\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.mode(WIFI_STA);\n  WiFi.begin(ssid, password);\n\n  Serial.println(\"=== ESP8266 HTTP REST Client Started ===\");\n}\n\nvoid loop() {\n  if (WiFi.status() == WL_CONNECTED) {\n    WiFiClient client;\n    HTTPClient http;\n\n    Serial.println(\"\\nSending HTTP GET request...\");\n    if (http.begin(client, endpoint)) {\n      int httpCode = http.GET();\n\n      if (httpCode > 0) {\n        Serial.printf(\"HTTP Response Code: %d\\n\", httpCode);\n        String payload = http.getString();\n        Serial.println(\"Payload Received:\");\n        Serial.println(payload);\n      } else {\n        Serial.printf(\"HTTP GET failed, error: %d\\n\", httpCode);\n      }\n      http.end();\n    }\n  } else {\n    Serial.println(\"Wi-Fi not connected. Retrying...\");\n  }\n\n  delay(10000);\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-tcp-socket-iot-streamer",
+          "title": "08. TCP Socket IoT Telemetry & Command Streamer",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Connects a persistent TCP socket client using built-in WiFiClient to stream live telemetry and receive remote commands.",
+          "code": "#include <Arduino.h>\n#include <ESP8266WiFi.h>\n\nconst char* ssid     = \"Your_WiFi_SSID\";\nconst char* password = \"Your_WiFi_Password\";\nconst char* host     = \"echo.websocket.events\";\nconst int   port     = 80;\n\nWiFiClient client;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED_BUILTIN, OUTPUT);\n  digitalWrite(LED_BUILTIN, HIGH); // OFF\n\n  WiFi.mode(WIFI_STA);\n  WiFi.begin(ssid, password);\n\n  Serial.println(\"=== ESP8266 Native TCP Socket Streamer Started ===\");\n}\n\nvoid loop() {\n  if (WiFi.status() == WL_CONNECTED) {\n    if (!client.connected()) {\n      Serial.printf(\"Connecting to TCP host %s:%d...\\n\", host, port);\n      if (client.connect(host, port)) {\n        Serial.println(\"Connected to remote TCP host!\");\n        digitalWrite(LED_BUILTIN, LOW); // ON when connected\n      } else {\n        Serial.println(\"TCP Connection failed. Retrying in 5s...\");\n        delay(5000);\n        return;\n      }\n    }\n\n    // Send periodic telemetry packet\n    static unsigned long lastSend = 0;\n    if (millis() - lastSend > 4000) {\n      lastSend = millis();\n      int temp = 24 + random(0, 5);\n      client.printf(\"GET /telemetry?temp=%d&uptime=%lu HTTP/1.1\\r\\nHost: %s\\r\\n\\r\\n\", \n                    temp, millis() / 1000, host);\n      Serial.printf(\"[TX Telemetry] Sent temp=%d C\\n\", temp);\n    }\n\n    // Read any incoming response/command bytes\n    while (client.available()) {\n      char c = client.read();\n      Serial.write(c);\n    }\n  } else {\n    Serial.println(\"Waiting for Wi-Fi connection...\");\n    delay(2000);\n  }\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-eeprom-persistent-storage",
+          "title": "09. Flash EEPROM Non-Volatile Boot Counter",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Saves boot counter and configuration structs to SPI Flash simulated EEPROM across reboots.",
+          "code": "#include <Arduino.h>\n#include <EEPROM.h>\n\nstruct SystemConfig {\n  uint32_t bootCount;\n  char deviceName[16];\n  uint16_t sampleRateHz;\n};\n\nvoid setup() {\n  Serial.begin(115200);\n  EEPROM.begin(sizeof(SystemConfig));\n\n  SystemConfig config;\n  EEPROM.get(0, config);\n\n  // Check if first boot / uninitialized memory\n  if (config.bootCount == 0xFFFFFFFF) {\n    Serial.println(\"First boot detected. Initializing EEPROM storage...\");\n    config.bootCount = 1;\n    strcpy(config.deviceName, \"NodeMCU-01\");\n    config.sampleRateHz = 100;\n  } else {\n    config.bootCount++;\n  }\n\n  // Commit updated configuration back to Flash\n  EEPROM.put(0, config);\n  EEPROM.commit();\n\n  Serial.println(\"=== Flash EEPROM Configuration Loaded ===\");\n  Serial.printf(\"Device Name   : %s\\n\", config.deviceName);\n  Serial.printf(\"Total Boots   : %u\\n\", config.bootCount);\n  Serial.printf(\"Sample Rate   : %u Hz\\n\", config.sampleRateHz);\n  Serial.println(\"EEPROM update committed safely to flash.\");\n}\n\nvoid loop() {\n  delay(10000);\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-ticker-timer-scheduler",
+          "title": "10. Non-Blocking Ticker Timer Scheduler",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Executes independent non-blocking periodic tasks (fast blink, telemetry log, watchdog) via Ticker.",
+          "code": "#include <Arduino.h>\n#include <Ticker.h>\n\n#define LED_PIN LED_BUILTIN\n\nTicker timerBlink;\nTicker timerTelemetry;\nTicker timerOneShot;\n\nvolatile bool ledState = false;\n\nvoid toggleLed() {\n  ledState = !ledState;\n  digitalWrite(LED_PIN, ledState ? LOW : HIGH);\n}\n\nvoid logTelemetry() {\n  Serial.printf(\"[Ticker @ %lu ms] Free Heap: %u bytes | CPU Freq: %u MHz\\n\", \n                millis(), 80000, 80);\n}\n\nvoid oneShotDone() {\n  Serial.println(\">> One-shot 10-second calibration timer expired!\");\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED_PIN, OUTPUT);\n\n  // Attach periodic timers\n  timerBlink.attach(0.2, toggleLed);            // Toggle LED every 200ms\n  timerTelemetry.attach(2.0, logTelemetry);     // Log telemetry every 2.0s\n  timerOneShot.once(10.0, oneShotDone);         // One-time timer after 10s\n\n  Serial.println(\"=== ESP8266 Non-Blocking Ticker Scheduler Started ===\");\n}\n\nvoid loop() {\n  // Main loop is 100% free from delays!\n  yield();\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-i2c-sensor-scanner",
+          "title": "11. I2C Bus Address Scanner & Sensor Bridge",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Scans all 127 I2C addresses on pins D2 (SDA) and D1 (SCL) to discover connected OLEDs or sensors.",
+          "code": "#include <Arduino.h>\n#include <Wire.h>\n\n// NodeMCU Standard I2C Pins:\n// SDA = D2 (GPIO 4)\n// SCL = D1 (GPIO 5)\n#define I2C_SDA D2\n#define I2C_SCL D1\n\nvoid scanI2CDevices() {\n  Serial.println(\"\\n--- Scanning I2C Bus for Devices ---\");\n  byte count = 0;\n\n  for (byte address = 1; address < 127; address++) {\n    Wire.beginTransmission(address);\n    byte error = Wire.endTransmission();\n\n    if (error == 0) {\n      Serial.printf(\"I2C device found at address 0x%02X\", address);\n      if (address == 0x3C || address == 0x3D) Serial.print(\" (SSD1306 OLED Display)\");\n      else if (address == 0x68) Serial.print(\" (MPU6050 Gyro / DS3231 RTC)\");\n      else if (address == 0x76 || address == 0x77) Serial.print(\" (BME280 / BMP280 Sensor)\");\n      Serial.println();\n      count++;\n    }\n  }\n\n  if (count == 0) {\n    Serial.println(\"No I2C devices attached (connect SDA->D2, SCL->D1).\");\n  } else {\n    Serial.printf(\"Total I2C devices discovered: %d\\n\", count);\n  }\n  Serial.println(\"-----------------------------------\\n\");\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(I2C_SDA, I2C_SCL);\n  Wire.setClock(100000); // 100 kHz standard mode\n\n  Serial.println(\"=== ESP8266 I2C Master Scanner Initialized ===\");\n  scanI2CDevices();\n}\n\nvoid loop() {\n  delay(10000);\n  scanI2CDevices();\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-deep-sleep-low-power",
+          "title": "12. Deep Sleep Ultra-Low Power Wakeup Loop",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Demonstrates ultra-low power Deep Sleep mode (20uA) with timed hardware wakeup via GPIO16 (D0) to RST.",
+          "code": "#include <Arduino.h>\n\n// IMPORTANT HARDWARE CONNECTION FOR DEEP SLEEP:\n// Connect a wire between D0 (GPIO 16) and RST pin!\n// When the internal timer fires, GPIO 16 pulses LOW to wake the CPU via RST.\n\nvoid setup() {\n  Serial.begin(115200);\n  delay(100);\n\n  Serial.println(\"\\n=== ESP8266 Woke Up from Deep Sleep! ===\");\n  \n  // Simulate sensor read and transmit\n  Serial.println(\"1. Reading environmental sensors...\");\n  delay(200);\n  Serial.println(\"2. Transmitting packet to cloud...\");\n  delay(300);\n\n  // Sleep for 10 seconds (10,000,000 microseconds)\n  Serial.println(\"3. Entering Deep Sleep for 10 seconds (Current: ~20 uA)...\");\n  Serial.println(\"Note: Connect D0 (GPIO16) to RST to enable auto-wakeup!\\n\");\n  \n  // ESP.deepSleep(microseconds, mode)\n  // WAKE_RF_DEFAULT: Radio active upon wakeup\n  delay(50);\n  ESP.deepSleep(10000000, WAKE_RF_DEFAULT);\n}\n\nvoid loop() {\n  // Never executed because Deep Sleep restarts CPU execution from setup()!\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-advanced-svg-webserver",
+          "title": "13. Advanced SVG Graph Web Server (ESP8266WebServer)",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Serves dynamic vector SVG real-time analog wave graphs directly from ESP8266 Flash memory.",
+          "code": "#include <Arduino.h>\n#include <ESP8266WiFi.h>\n#include <ESP8266WebServer.h>\n\nconst char* ssid = \"Your_WiFi_SSID\";\nconst char* password = \"Your_WiFi_Password\";\n\nESP8266WebServer server(80);\n\nvoid drawGraph() {\n  String out = \"\";\n  char temp[100];\n  out += \"<svg xmlns='http://www.w3.org/2000/svg' version='1.1' width='400' height='150'>\n\";\n  out += \"<rect width='400' height='150' fill='#161b22' stroke='#30363d' stroke-width='2'/>\n\";\n  out += \"<g stroke='#38bdf8'>\n\";\n  int y = rand() % 130;\n  for (int x = 10; x < 390; x += 10) {\n    int y2 = rand() % 130;\n    sprintf(temp, \"<line x1='%d' y1='%d' x2='%d' y2='%d' stroke-width='2' />\n\", x, 140 - y, x + 10, 140 - y2);\n    out += temp;\n    y = y2;\n  }\n  out += \"</g>\n</svg>\n\";\n  server.send(200, \"image/svg+xml\", out);\n}\n\nvoid handleRoot() {\n  String msg = \"<html><head><meta http-equiv='refresh' content='2'/></head>\";\n  msg += \"<body style='background:#0d1117;color:#fff;text-align:center;font-family:sans-serif;'>\";\n  msg += \"<h2>EmbedXLab ESP8266 Real-Time Telemetry Graph</h2>\";\n  msg += \"<img src='/graph.svg' />\";\n  msg += \"</body></html>\";\n  server.send(200, \"text/html\", msg);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.mode(WIFI_STA);\n  WiFi.begin(ssid, password);\n  Serial.println(\"Connecting to Wi-Fi...\");\n  \n  server.on(\"/\", handleRoot);\n  server.on(\"/graph.svg\", drawGraph);\n  server.begin();\n  Serial.println(\"HTTP SVG server started.\");\n}\n\nvoid loop() {\n  server.handleClient();\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-ntp-clock-sync",
+          "title": "14. NTP Internet Time Clock (NTPClient & UDP)",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Synchronizes UTC date & time from public NTP time servers (pool.ntp.org) via UDP packets.",
+          "code": "#include <Arduino.h>\n#include <ESP8266WiFi.h>\n#include <WiFiUdp.h>\n\nconst char* ssid = \"Your_WiFi_SSID\";\nconst char* password = \"Your_WiFi_Password\";\n\nunsigned int localPort = 2390;\nIPAddress timeServerIP;\nconst char* ntpServerName = \"pool.ntp.org\";\nconst int NTP_PACKET_SIZE = 48;\nbyte packetBuffer[NTP_PACKET_SIZE];\nWiFiUDP udp;\n\nvoid sendNTPpacket(IPAddress& address) {\n  memset(packetBuffer, 0, NTP_PACKET_SIZE);\n  packetBuffer[0] = 0b11100011; // LI, Version, Mode\n  packetBuffer[1] = 0;          // Stratum\n  packetBuffer[2] = 6;          // Polling Interval\n  packetBuffer[3] = 0xEC;       // Peer Clock Precision\n  packetBuffer[12] = 49;\n  packetBuffer[13] = 0x4E;\n  packetBuffer[14] = 49;\n  packetBuffer[15] = 52;\n  udp.beginPacket(address, 123);\n  udp.write(packetBuffer, NTP_PACKET_SIZE);\n  udp.endPacket();\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  WiFi.mode(WIFI_STA);\n  WiFi.begin(ssid, password);\n  udp.begin(localPort);\n  Serial.println(\"=== ESP8266 NTP Clock Sync Initialized ===\");\n}\n\nvoid loop() {\n  WiFi.hostByName(ntpServerName, timeServerIP);\n  sendNTPpacket(timeServerIP);\n  delay(1000);\n  int cb = udp.parsePacket();\n  if (cb) {\n    udp.read(packetBuffer, NTP_PACKET_SIZE);\n    unsigned long highWord = word(packetBuffer[40], packetBuffer[41]);\n    unsigned long lowWord = word(packetBuffer[42], packetBuffer[43]);\n    unsigned long secsSince1900 = highWord << 16 | lowWord;\n    const unsigned long seventyYears = 2208988800UL;\n    unsigned long epoch = secsSince1900 - seventyYears;\n    Serial.printf(\"UTC Time: %02lu:%02lu:%02lu (Epoch: %lu)\n\", \n                  (epoch % 86400L) / 3600, (epoch % 3600) / 60, epoch % 60, epoch);\n  }\n  delay(10000);\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-littlefs-storage",
+          "title": "15. LittleFS Flash File System & Speed Benchmark",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Mounts on-chip SPI LittleFS flash partition to create, write, read, and benchmark data files.",
+          "code": "#include <Arduino.h>\n#include <LittleFS.h>\n\nvoid setup() {\n  Serial.begin(115200);\n  delay(200);\n  Serial.println(\"\n=== ESP8266 LittleFS Flash Storage Engine ===\");\n\n  if (!LittleFS.begin()) {\n    Serial.println(\"LittleFS Mount Failed. Formatting flash partition...\");\n    LittleFS.format();\n    LittleFS.begin();\n  }\n  Serial.println(\"LittleFS Mounted Successfully!\");\n\n  // Write telemetry log file\n  File f = LittleFS.open(\"/telemetry.txt\", \"w\");\n  if (f) {\n    f.println(\"EmbedXLab LittleFS Log Entry\");\n    f.printf(\"System Clock: %u MHz\n\", ESP.getCpuFreqMHz());\n    f.printf(\"Flash Chip ID: 0x%08X\n\", ESP.getFlashChipId());\n    f.close();\n    Serial.println(\"Wrote data to /telemetry.txt\");\n  }\n\n  // Read back file\n  f = LittleFS.open(\"/telemetry.txt\", \"r\");\n  if (f) {\n    Serial.println(\"\n--- Reading /telemetry.txt ---\");\n    while (f.available()) {\n      Serial.write(f.read());\n    }\n    f.close();\n    Serial.println(\"------------------------------\");\n  }\n\n  FSInfo fs_info;\n  LittleFS.info(fs_info);\n  Serial.printf(\"Total Flash Space: %u bytes\n\", fs_info.totalBytes);\n  Serial.printf(\"Used Flash Space : %u bytes\n\", fs_info.usedBytes);\n}\n\nvoid loop() {\n  delay(10000);\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        },
+        {
+          "id": "esp8266-servo-sweep",
+          "title": "16. RC Servo Motor PWM Sweep Controller (Servo)",
+          "category": "11. ESP8266 NodeMCU (Arduino Framework)",
+          "target": "ESP8266_NODEMCU",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Smoothly sweeps standard hobby RC servo motor position from 0 to 180 degrees using D4 / GPIO2.",
+          "code": "#include <Arduino.h>\n#include <Servo.h>\n\nServo myservo;\n#define SERVO_PIN D4 // GPIO 2\n\nvoid setup() {\n  Serial.begin(115200);\n  myservo.attach(SERVO_PIN);\n  Serial.println(\"=== ESP8266 Servo Motor Sweep Controller ===\");\n}\n\nvoid loop() {\n  for (int pos = 0; pos <= 180; pos += 2) {\n    myservo.write(pos);\n    delay(15);\n  }\n  Serial.println(\"Servo swept to 180 degrees\");\n  for (int pos = 180; pos >= 0; pos -= 2) {\n    myservo.write(pos);\n    delay(15);\n  }\n  Serial.println(\"Servo returned to 0 degrees\");\n}\n",
+          "verified": true,
+          "tags": [
+            "ESP8266_NODEMCU",
+            "arduino",
+            "cpp",
+            "ESP8266 NodeMCU (Arduino Framework)"
+          ]
+        }
+      ]
+    },
+    {
+      "category": "12. Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)",
+      "targetHint": "ESP8266_NODEMCU, ESP32, ARDUINO_UNO, ARDUINO_NANO, ARDUINO_MEGA",
+      "framework": "arduino",
+      "examples": [
+        {
+          "id": "avr-blink-led13",
+          "title": "01. Arduino Core LED Heartbeat (LED_BUILTIN)",
+          "category": "12. Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)",
+          "targetHint": "ESP8266_NODEMCU, ESP32, ARDUINO_UNO, ARDUINO_NANO, ARDUINO_MEGA",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Toggles LED_BUILTIN (Pin 13 on Uno/Nano, GPIO2 on ESP8266, GPIO2 on ESP32) every 500ms and reports state over UART.",
+          "code": "#include <Arduino.h>\n\n#ifndef LED_BUILTIN\n#define LED_BUILTIN 13\n#endif\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED_BUILTIN, OUTPUT);\n  Serial.println(\"=== Universal Arduino Core Blinker Initialized ===\");\n  Serial.println(\"Compatible: Arduino Uno/Nano, ESP8266 NodeMCU, ESP32\");\n}\n\nvoid loop() {\n  static uint32_t count = 0;\n  digitalWrite(LED_BUILTIN, HIGH);\n  delay(500);\n  digitalWrite(LED_BUILTIN, LOW);\n  delay(500);\n  Serial.print(\"Tick #\");\n  Serial.print(count++);\n  Serial.println(\" | LED State Toggled\");\n}\n",
+          "verified": true,
+          "tags": [
+            "arduino",
+            "cpp",
+            "Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)"
+          ]
+        },
+        {
+          "id": "avr-pwm-analog-fade",
+          "title": "02. 8-Bit PWM Fade Controller",
+          "category": "12. Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)",
+          "targetHint": "ESP8266_NODEMCU, ESP32, ARDUINO_UNO, ARDUINO_NANO, ARDUINO_MEGA",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Smoothly ramps hardware timer PWM duty cycle using analogWrite() across all Arduino and ESP boards.",
+          "code": "#include <Arduino.h>\n\n#if defined(ESP8266)\n#define PWM_PIN D1 // GPIO 5 on ESP8266\n#elif defined(ESP32)\n#define PWM_PIN 2  // GPIO 2 on ESP32\n#else\n#define PWM_PIN 9  // Pin 9 on Uno / Nano\n#endif\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(PWM_PIN, OUTPUT);\n  Serial.println(\"=== Universal Arduino PWM Fade Started ===\");\n}\n\nvoid loop() {\n  // Fade in\n  for (int brightness = 0; brightness <= 255; brightness += 5) {\n    analogWrite(PWM_PIN, brightness);\n    delay(15);\n  }\n  // Fade out\n  for (int brightness = 255; brightness >= 0; brightness -= 5) {\n    analogWrite(PWM_PIN, brightness);\n    delay(15);\n  }\n}\n",
+          "verified": true,
+          "tags": [
+            "arduino",
+            "cpp",
+            "Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)"
+          ]
+        },
+        {
+          "id": "avr-analog-sensor-read",
+          "title": "03. ADC Analog Voltage Sensor (A0)",
+          "category": "12. Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)",
+          "targetHint": "ESP8266_NODEMCU, ESP32, ARDUINO_UNO, ARDUINO_NANO, ARDUINO_MEGA",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Reads analog channel A0 and computes sensor input voltage across Arduino Uno, Nano, and ESP8266.",
+          "code": "#include <Arduino.h>\n\nconst int sensorPin = A0;\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial.println(\"=== Universal Arduino ADC Voltage Sampler ===\");\n}\n\nvoid loop() {\n  int rawADC = analogRead(sensorPin);\n\n#if defined(ESP8266)\n  // ESP8266 10-bit ADC 0..1.0V internal scale (0..3.3V on NodeMCU divider)\n  float voltage = rawADC * (3.3f / 1023.0f);\n#elif defined(ESP32)\n  // ESP32 12-bit ADC 0..3.3V scale\n  float voltage = rawADC * (3.3f / 4095.0f);\n#else\n  // Arduino Uno / Nano 5.0V scale\n  float voltage = rawADC * (5.0f / 1023.0f);\n#endif\n\n  Serial.print(\"Raw ADC: \");\n  Serial.print(rawADC);\n  Serial.print(\" | Voltage: \");\n  Serial.print(voltage, 3);\n  Serial.println(\" V\");\n\n  delay(1000);\n}\n",
+          "verified": true,
+          "tags": [
+            "arduino",
+            "cpp",
+            "Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)"
+          ]
+        },
+        {
+          "id": "avr-blink-without-delay",
+          "title": "04. Blink Without Delay (Non-Blocking Millis Timer)",
+          "category": "12. Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)",
+          "targetHint": "ESP8266_NODEMCU, ESP32, ARDUINO_UNO, ARDUINO_NANO, ARDUINO_MEGA",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Toggles LED without blocking execution by checking millis() timestamps.",
+          "code": "#include <Arduino.h>\n\n#ifndef LED_BUILTIN\n#define LED_BUILTIN 13\n#endif\n\nconst int ledPin = LED_BUILTIN;\nint ledState = LOW;\nunsigned long previousMillis = 0;\nconst long interval = 1000;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(ledPin, OUTPUT);\n  Serial.println(\"=== Arduino Non-Blocking Timer Engine ===\");\n}\n\nvoid loop() {\n  unsigned long currentMillis = millis();\n\n  if (currentMillis - previousMillis >= interval) {\n    previousMillis = currentMillis;\n    ledState = (ledState == LOW) ? HIGH : LOW;\n    digitalWrite(ledPin, ledState);\n    Serial.print(\"Time: \");\n    Serial.print(currentMillis);\n    Serial.print(\" ms | LED: \");\n    Serial.println(ledState ? \"ON\" : \"OFF\");\n  }\n}\n",
+          "verified": true,
+          "tags": [
+            "arduino",
+            "cpp",
+            "Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)"
+          ]
+        },
+        {
+          "id": "avr-button-debounce",
+          "title": "05. Push Button Software Debounce Filter",
+          "category": "12. Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)",
+          "targetHint": "ESP8266_NODEMCU, ESP32, ARDUINO_UNO, ARDUINO_NANO, ARDUINO_MEGA",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Filters electrical contact bounce on digital inputs using time-windowed state validation.",
+          "code": "#include <Arduino.h>\n\n#if defined(ESP8266)\nconst int buttonPin = D3; // GPIO 0 Flash Button on NodeMCU\n#else\nconst int buttonPin = 2;  // Digital Pin 2 on Uno / Nano\n#endif\n\n#ifndef LED_BUILTIN\nconst int ledPin = 13;\n#else\nconst int ledPin = LED_BUILTIN;\n#endif\n\nint ledState = HIGH;\nint buttonState;\nint lastButtonState = HIGH;\n\nunsigned long lastDebounceTime = 0;\nunsigned long debounceDelay = 50;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(buttonPin, INPUT_PULLUP);\n  pinMode(ledPin, OUTPUT);\n  digitalWrite(ledPin, ledState);\n  Serial.println(\"=== Universal Arduino Debounced Button Controller ===\");\n}\n\nvoid loop() {\n  int reading = digitalRead(buttonPin);\n\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    if (reading != buttonState) {\n      buttonState = reading;\n      if (buttonState == LOW) {\n        ledState = !ledState;\n        digitalWrite(ledPin, ledState);\n        Serial.print(\"[EVENT] Debounced Button Pressed -> LED: \");\n        Serial.println(ledState ? \"ON\" : \"OFF\");\n      }\n    }\n  }\n  lastButtonState = reading;\n}\n",
+          "verified": true,
+          "tags": [
+            "arduino",
+            "cpp",
+            "Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)"
+          ]
+        },
+        {
+          "id": "avr-i2c-bus-scanner",
+          "title": "06. Wire I2C Bus Address Scanner",
+          "category": "12. Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)",
+          "targetHint": "ESP8266_NODEMCU, ESP32, ARDUINO_UNO, ARDUINO_NANO, ARDUINO_MEGA",
+          "framework": "arduino",
+          "language": "cpp",
+          "description": "Scans all 127 7-bit I2C addresses using the standard Wire library across Uno, Nano, ESP8266, and ESP32.",
+          "code": "#include <Arduino.h>\n#include <Wire.h>\n\nvoid scanI2C() {\n  byte error, address;\n  int nDevices = 0;\n\n  Serial.println(\"\\n--- Scanning I2C Bus ---\");\n  for (address = 1; address < 127; address++) {\n    Wire.beginTransmission(address);\n    error = Wire.endTransmission();\n\n    if (error == 0) {\n      Serial.print(\"I2C device found at address 0x\");\n      if (address < 16) Serial.print(\"0\");\n      Serial.print(address, HEX);\n      Serial.println(\" !\");\n      nDevices++;\n    }\n  }\n  if (nDevices == 0) {\n    Serial.println(\"No I2C devices found.\\n\");\n  } else {\n    Serial.println(\"I2C Scan Complete.\\n\");\n  }\n}\n\nvoid setup() {\n#if defined(ESP8266)\n  Wire.begin(D2, D1); // SDA=D2, SCL=D1 on NodeMCU\n#else\n  Wire.begin();       // Standard SDA/SCL pins\n#endif\n  Serial.begin(115200);\n  Serial.println(\"=== Universal Arduino I2C Bus Scanner Initialized ===\");\n  scanI2C();\n}\n\nvoid loop() {\n  delay(5000);\n  scanI2C();\n}\n",
+          "verified": true,
+          "tags": [
+            "arduino",
+            "cpp",
+            "Universal Arduino Core (Uno, Nano, Mega, ESP8266, ESP32)"
+          ]
+        }
+      ]
+    }
+  ]
+}

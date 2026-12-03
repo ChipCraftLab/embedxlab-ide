@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+build/
+tests/build_sil/
+tests/build_target/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data, caches, user projects & backups
+data/
+**/data/
+cache/
+**/cache/
+projects/
+**/projects/
+tools/
+scratch/
+*.zip
+
+# Compiled firmware binaries
+*.bin
+*.elf
+*.hex
+*.map
+
+# Logs & temp
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db
+test_examples*.js
+read_serial.js
